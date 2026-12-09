@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { isLocale, localeCookie, localeNames, locales, type Locale } from "@/i18n/config";
-import { cx, eyebrow } from "@/lib/ui";
+import { cx } from "@/lib/ui";
 
 interface LanguageChooserProps {
   locale: Locale;
@@ -87,25 +87,19 @@ export function LanguageChooser({ locale, label, title, subtitle }: LanguageChoo
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
       role="group"
       aria-label={label}
-      className="fixed inset-x-3 bottom-3 z-[100] rounded-card border border-border bg-surface p-4 shadow-raised sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-20 sm:w-auto sm:p-2.5"
+      className="fixed inset-x-3 bottom-3 z-[100] rounded-card border border-border bg-surface/95 p-2.5 shadow-raised backdrop-blur sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-20 sm:w-auto"
     >
-      {/* App-style grab handle on mobile. */}
-      <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
-
-      <div className="sm:flex sm:items-center sm:gap-2">
-        <div className="sm:hidden">
-          <p className={eyebrow}>{label}</p>
-          <p className="mt-1 text-small font-semibold text-text">{title}</p>
-          <p className="mt-1 text-small text-text-muted">{subtitle}</p>
-        </div>
-        <p className="hidden whitespace-nowrap text-small font-semibold text-text sm:block">{label}</p>
-
-        <div className="mt-3 flex gap-2 sm:mt-0">
+      <p className="sr-only">{title}. {subtitle}</p>
+      <div className="flex items-center gap-2 sm:gap-2">
+        <span className="shrink-0 whitespace-nowrap text-label uppercase tracking-[0.08em] text-text-subtle">
+          {label}
+        </span>
+        <div className="flex flex-1 gap-2 sm:flex-none">
           {locales.map((option) => {
             const active = option === locale;
             return (
@@ -116,7 +110,7 @@ export function LanguageChooser({ locale, label, title, subtitle }: LanguageChoo
                 aria-current={active ? "true" : undefined}
                 onClick={() => choose(option)}
                 className={cx(
-                  "inline-flex flex-1 items-center justify-center rounded-lg border px-3 py-2 text-small font-semibold transition-colors sm:min-w-[4.5rem] sm:px-2.5 sm:py-1.5",
+                  "inline-flex flex-1 items-center justify-center rounded-lg border px-3 py-2 text-small font-semibold transition-colors sm:min-w-[4.5rem] sm:flex-none sm:px-2.5 sm:py-1.5",
                   active
                     ? "border-accent-fill bg-accent-fill text-on-accent"
                     : "border-border text-text hover:border-accent hover:text-accent"
@@ -129,7 +123,7 @@ export function LanguageChooser({ locale, label, title, subtitle }: LanguageChoo
         </div>
       </div>
 
-      <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-border sm:mt-2" aria-hidden="true">
+      <div className="mt-2 h-0.5 w-full overflow-hidden rounded-full bg-border" aria-hidden="true">
         <motion.div
           className="h-full bg-accent-fill"
           initial={{ width: "100%" }}

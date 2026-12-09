@@ -20,35 +20,17 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      {/* Hero — one clear promise and a plain-language visual. */}
+      {/* Hero — promise, pitch and action first; then a clearly illustrative product view. */}
       <section className={cx(section, "hero-surface border-b border-border")}>
         <div className={cx(container, "grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start")}>
-          {/* Headline first; on mobile the visual follows it immediately. */}
+          {/* Mobile reads promise → pitch → action; desktop keeps the two-column layout. */}
           <div className="lg:col-span-7">
             <p className={eyebrow}>{dict.home.hero.eyebrow}</p>
-            <h1 className="mt-5 font-display text-hero text-text">{dict.home.hero.title}</h1>
-          </div>
-
-          <div className="lg:col-span-5 lg:row-span-2 lg:self-start">
-            <p className="text-label uppercase tracking-[0.08em] text-accent">{dict.home.hero.visualCaption}</p>
-            <div className={cx(card, "mt-3 p-5 sm:p-7")}>
-              <ol className="flow-list">
-                {dict.home.hero.points.map((point, index) => (
-                  <li key={point.title}>
-                    <span className="flow-index">0{index + 1}</span>
-                    <div>
-                      <h2 className="font-display text-body font-semibold leading-snug text-text">{point.title}</h2>
-                      <p className="mt-1 text-small text-text-muted">{point.desc}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <p className="max-w-2xl text-lead text-text-muted sm:mt-6">{dict.home.hero.description}</p>
-            <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+            <h1 className="mt-4 font-display text-hero text-text sm:mt-5">{dict.home.hero.title}</h1>
+            <p className="mt-4 max-w-2xl text-body text-text-muted sm:mt-6 sm:text-lead">
+              {dict.home.hero.description}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3 sm:mt-8">
               <Link href={href("/services")} className={cx(buttonPrimary, "w-full sm:w-auto")}>
                 {dict.home.hero.primary}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -57,6 +39,35 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 {dict.home.hero.secondary}
               </Link>
             </div>
+          </div>
+
+          <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
+            <p className="text-label uppercase tracking-[0.08em] text-accent">{dict.home.hero.visualCaption}</p>
+            <div className="mt-3 overflow-hidden rounded-card border border-border bg-surface shadow-card">
+              {/* Window chrome makes the panel read as software, not a brochure. */}
+              <div className="flex items-center justify-between gap-3 border-b border-border bg-text px-4 py-3">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                  <span className="h-2 w-2 rounded-full bg-accent-fill" />
+                </div>
+                <span className="text-label uppercase tracking-[0.1em] text-white/70">{dict.common.demo}</span>
+              </div>
+              <div className="p-5 sm:p-7">
+                <ol className="flow-list">
+                  {dict.home.hero.points.map((point, index) => (
+                    <li key={point.title}>
+                      <span className="flow-index">0{index + 1}</span>
+                      <div>
+                        <h2 className="font-display text-body font-semibold leading-snug text-text">{point.title}</h2>
+                        <p className="mt-1 text-small text-text-muted">{point.desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+            <p className="mt-2 text-label text-text-subtle">{dict.common.illustrative}</p>
           </div>
         </div>
       </section>

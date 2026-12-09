@@ -35,6 +35,7 @@ export const en = {
     emailUs: "Email us",
     allRights: "All rights reserved",
     demo: "Demo",
+    illustrative: "Illustrative interface",
     prototype: "Prototype",
     clientProject: "Client Project",
     available: "Available",

@@ -37,6 +37,7 @@ export const hi: Dictionary = {
     emailUs: "ईमेल करें",
     allRights: "सर्वाधिकार सुरक्षित",
     demo: "डेमो",
+    illustrative: "सचित्र इंटरफ़ेस (केवल उदाहरण)",
     prototype: "प्रोटोटाइप",
     clientProject: "क्लाइंट प्रोजेक्ट",
     available: "उपलब्ध",

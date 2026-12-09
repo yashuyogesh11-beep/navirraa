@@ -109,9 +109,14 @@ p {
   color: var(--color-on-accent);
 }
 
-/* A single, subtle tonal gradient used only on the hero band. */
+/* A restrained tonal gradient plus a faint grid give the hero a product feel. */
 .hero-surface {
-  background-image: radial-gradient(120% 140% at 92% 0%, var(--color-surface) 0%, var(--color-bg) 62%);
+  background-image:
+    radial-gradient(120% 140% at 92% 0%, var(--color-surface) 0%, var(--color-bg) 62%),
+    linear-gradient(to right, rgb(22 32 46 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(22 32 46 / 0.035) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  background-position: center;
 }
 
 /* Devanagari needs slightly more room and a font that actually has the glyphs. */
