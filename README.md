@@ -1,6 +1,11 @@
 # Tech Navira Website
 
-Premium, bilingual (English + हिन्दी) website for Tech Navira — a new technology company building custom software, websites and applications, AI solutions and IoT systems.
+Bilingual (English + हिन्दी) website for Tech Navira — a new technology company building practical tools that make business work simpler.
+
+- **Live:** [https://navirraa.vercel.app](https://navirraa.vercel.app)
+- **Repository:** [https://github.com/yashuyogesh11-beep/navirraa](https://github.com/yashuyogesh11-beep/navirraa)
+
+Production uses the environment variable `NEXT_PUBLIC_SITE_URL=https://navirraa.vercel.app` (set in Vercel) so canonical URLs and sitemap entries match the live domain. The optional `ENQUIRY_WEBHOOK_URL` can be added in Vercel to deliver contact enquiries to a monitored destination; without it, the API logs metadata only.
 
 ## Stack
 
