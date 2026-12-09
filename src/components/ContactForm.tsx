@@ -1,126 +1,110 @@
 "use client";
 
-import React, { useState } from "react";
-import { Mail, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { SITE_CONFIG } from "@/lib/site-config";
+import { buttonPrimary, cx, input, label } from "@/lib/ui";
 
 interface ContactFormProps {
-  showTimeline?: boolean;
-  submitLabel?: string;
+  locale: Locale;
+  dict: Dictionary;
+  quote?: boolean;
 }
 
 interface FormState {
   name: string;
   email: string;
+  whatsapp: string;
+  company: string;
   service: string;
-  timeline: string;
-  message: string;
-  website: string; // honeypot
+  description: string;
+  budget: string;
+  website: string;
 }
 
-export function ContactForm({
-  showTimeline = false,
-  submitLabel = "Request Free Consultation",
-}: ContactFormProps) {
-  const [form, setForm] = useState<FormState>({
-    name: "",
-    email: "",
-    service: "billing",
-    timeline: "immediate",
-    message: "",
-    website: "",
-  });
+const emptyForm: FormState = {
+  name: "",
+  email: "",
+  whatsapp: "",
+  company: "",
+  service: "billing",
+  description: "",
+  budget: "",
+  website: "",
+};
 
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
+  const formDict = dict.contactPage.form;
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [feedback, setFeedback] = useState<string>("");
-  const [referenceId, setReferenceId] = useState<string>("");
-  const [cooldownUntil, setCooldownUntil] = useState<number>(0);
+  const [feedback, setFeedback] = useState("");
+  const [referenceId, setReferenceId] = useState("");
 
-  function validateClient(): Record<string, string> {
-    const errors: Record<string, string> = {};
+  const set = (key: keyof FormState, value: string) =>
+    setForm((current) => ({ ...current, [key]: value }));
+
+  function validate(): Record<string, string> {
+    const next: Record<string, string> = {};
     const name = form.name.trim();
     const email = form.email.trim();
-    const message = form.message.trim();
+    const whatsapp = form.whatsapp.trim();
+    const description = form.description.trim();
 
-    if (name.length < 2 || name.length > 100) {
-      errors.name = "Enter your full name (2–100 characters).";
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      errors.email = "Enter a valid work email address.";
-    }
-    if (message.length < 10 || message.length > 2000) {
-      errors.message = "Share at least 10 characters about your project goals.";
-    }
-    return errors;
+    if (name.length < 2 || name.length > 100) next.name = formDict.validation.name;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) next.email = formDict.validation.email;
+    if (whatsapp && !/^\+?[0-9][0-9\s-]{6,20}$/.test(whatsapp)) next.whatsapp = formDict.validation.whatsapp;
+    if (description.length < 10 || description.length > 4000) next.description = formDict.validation.description;
+    return next;
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (status === "submitting" || Date.now() < cooldownUntil) {
-      return;
-    }
-    const errors = validateClient();
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "submitting") return;
+
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       setStatus("error");
-      setFeedback("Please fix the highlighted fields before submitting.");
+      setFeedback(formDict.validation.generic);
       return;
     }
 
     setStatus("submitting");
     setFeedback("");
-
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          service: form.service,
-          timeline: showTimeline ? form.timeline : undefined,
-          message: form.message,
-          website: form.website,
-        }),
+        body: JSON.stringify({ ...form, quote, lang: locale }),
       });
+      const data = await response.json();
 
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        if (data.fieldErrors) setFieldErrors(data.fieldErrors);
+      if (!response.ok || !data.ok) {
+        if (data.fieldErrors) setErrors(data.fieldErrors);
         setStatus("error");
-        setFeedback(data.error || "Unable to submit your request.");
+        setFeedback(data.error || formDict.errorBody);
         return;
       }
 
       setStatus("success");
-      setCooldownUntil(Date.now() + 5000);
       setReferenceId(data.referenceId || "");
-      setFeedback(
-        data.message ||
-          "Thank you! Our engineering lead will reply within one business day."
-      );
-      setForm({
-        name: "",
-        email: "",
-        service: "billing",
-        timeline: "immediate",
-        message: "",
-        website: "",
-      });
-      setFieldErrors({});
+      setFeedback(formDict.successBody);
+      setForm(emptyForm);
+      setErrors({});
     } catch {
       setStatus("error");
-      setFeedback("Network error while sending your request. Please try again.");
+      setFeedback(formDict.validation.network);
     }
   }
 
+  const errorFor = (key: string) =>
+    errors[key] ? <span className="text-small text-error">{errors[key]}</span> : null;
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="p-gutter-xl rounded-md bg-surface-card border border-border-subtle flex flex-col gap-gutter-lg"
-    >
-      {/* Honeypot field for spam protection */}
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-card border border-border bg-surface p-6 sm:p-8">
       <div className="hidden" aria-hidden="true">
         <label>
           Website
@@ -130,153 +114,136 @@ export function ContactForm({
             tabIndex={-1}
             autoComplete="off"
             value={form.website}
-            onChange={(e) => setForm({ ...form, website: e.target.value })}
+            onChange={(e) => set("website", e.target.value)}
           />
         </label>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
-        <label className="flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-md text-ivory-subtle">Full name</span>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className={label}>
+          {formDict.name}
           <input
-            type="text"
             name="name"
+            type="text"
             required
-            placeholder="Arjun Mehta"
+            autoComplete="name"
+            placeholder={formDict.namePlaceholder}
             value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            aria-invalid={Boolean(fieldErrors.name)}
-            className="w-full px-gutter-md py-3 rounded bg-surface-elevated border border-border-subtle text-warm-ivory placeholder-ivory-muted focus:border-champagne-gold focus:ring-1 focus:ring-champagne-gold focus:outline-none transition-colors duration-200 font-body text-body-md"
+            onChange={(e) => set("name", e.target.value)}
+            aria-invalid={Boolean(errors.name)}
+            className={input}
           />
-          {fieldErrors.name && (
-            <span className="font-body text-body-sm text-error">{fieldErrors.name}</span>
-          )}
+          {errorFor("name")}
         </label>
-
-        <label className="flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-md text-ivory-subtle">Work email</span>
-          <div className="relative flex items-center">
-            <Mail
-              aria-hidden="true"
-              className="w-4 h-4 absolute left-gutter-md text-ivory-muted pointer-events-none"
-            />
-            <input
-              type="email"
-              name="email"
-              required
-              placeholder="arjun@company.com"
-              inputMode="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              aria-invalid={Boolean(fieldErrors.email)}
-              className="w-full pl-11 pr-gutter-md py-3 rounded bg-surface-elevated border border-border-subtle text-warm-ivory placeholder-ivory-muted focus:border-champagne-gold focus:ring-1 focus:ring-champagne-gold focus:outline-none transition-colors duration-200 font-body text-body-md"
-            />
-          </div>
-          {fieldErrors.email && (
-            <span className="font-body text-body-sm text-error">{fieldErrors.email}</span>
-          )}
+        <label className={label}>
+          {formDict.email}
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder={formDict.emailPlaceholder}
+            value={form.email}
+            onChange={(e) => set("email", e.target.value)}
+            aria-invalid={Boolean(errors.email)}
+            className={input}
+          />
+          {errorFor("email")}
         </label>
-      </div>
-
-      <div className={`grid grid-cols-1 ${showTimeline ? "sm:grid-cols-2" : ""} gap-gutter-lg`}>
-        <label className="flex flex-col gap-gutter-sm">
-          <span className="font-label text-label-md text-ivory-subtle">
-            {showTimeline ? "Service or product" : "Service interest"}
-          </span>
-          <select
-            name="service"
-            value={form.service}
-            onChange={(e) => setForm({ ...form, service: e.target.value })}
-            className="w-full px-gutter-md py-3 rounded bg-surface-elevated border border-border-subtle text-warm-ivory focus:border-champagne-gold focus:ring-1 focus:ring-champagne-gold focus:outline-none transition-colors duration-200 font-body text-body-md"
-          >
-            <option value="billing">Billing &amp; ERP Software</option>
-            <option value="web">Web Platform Development</option>
-            <option value="app">Mobile App Development</option>
-            <option value="automation">Workflow Automation</option>
-            <option value="cloud">Cloud &amp; API Systems</option>
-            <option value="hardware">Hardware, IoT &amp; Microcontroller Projects</option>
-            <option value="other">Other / Custom Solution</option>
+        <label className={label}>
+          {formDict.whatsapp}
+          <input
+            name="whatsapp"
+            type="tel"
+            placeholder={formDict.whatsappPlaceholder}
+            value={form.whatsapp}
+            onChange={(e) => set("whatsapp", e.target.value)}
+            aria-invalid={Boolean(errors.whatsapp)}
+            className={input}
+          />
+          {errorFor("whatsapp")}
+        </label>
+        <label className={label}>
+          {formDict.company}
+          <input
+            name="company"
+            type="text"
+            autoComplete="organization"
+            placeholder={formDict.companyPlaceholder}
+            value={form.company}
+            onChange={(e) => set("company", e.target.value)}
+            className={input}
+          />
+        </label>
+        <label className={label}>
+          {formDict.service}
+          <select name="service" value={form.service} onChange={(e) => set("service", e.target.value)} className={input}>
+            {formDict.services.map((service) => (
+              <option key={service.value} value={service.value}>
+                {service.label}
+              </option>
+            ))}
+          </select>
+          {errorFor("service")}
+        </label>
+        <label className={label}>
+          {formDict.budget}
+          <select name="budget" value={form.budget} onChange={(e) => set("budget", e.target.value)} className={input}>
+            {formDict.budgets.map((budget) => (
+              <option key={budget.value} value={budget.value}>
+                {budget.label}
+              </option>
+            ))}
           </select>
         </label>
-
-        {showTimeline && (
-          <label className="flex flex-col gap-gutter-sm">
-            <span className="font-label text-label-md text-ivory-subtle">Target timeline</span>
-            <select
-              name="timeline"
-              value={form.timeline}
-              onChange={(e) => setForm({ ...form, timeline: e.target.value })}
-              className="w-full px-gutter-md py-3 rounded bg-surface-elevated border border-border-subtle text-warm-ivory focus:border-champagne-gold focus:ring-1 focus:ring-champagne-gold focus:outline-none transition-colors duration-200 font-body text-body-md"
-            >
-              <option value="immediate">Immediate (2–4 weeks)</option>
-              <option value="quarter">This quarter (1–3 months)</option>
-              <option value="planning">Exploring &amp; budgeting</option>
-            </select>
-          </label>
-        )}
       </div>
 
-      <label className="flex flex-col gap-gutter-sm">
-        <span className="font-label text-label-md text-ivory-subtle">Project brief</span>
+      <label className={label}>
+        {formDict.description}
         <textarea
-          name="message"
-          rows={4}
+          name="description"
+          rows={5}
           required
-          placeholder="Describe your current workflows, team size, and key goals..."
-          value={form.message}
-          onChange={(e) => setForm({ ...form, message: e.target.value })}
-          aria-invalid={Boolean(fieldErrors.message)}
-          className="w-full px-gutter-md py-3 rounded bg-surface-elevated border border-border-subtle text-warm-ivory placeholder-ivory-muted focus:border-champagne-gold focus:ring-1 focus:ring-champagne-gold focus:outline-none transition-colors duration-200 font-body text-body-md"
+          placeholder={formDict.descriptionPlaceholder}
+          value={form.description}
+          onChange={(e) => set("description", e.target.value)}
+          aria-invalid={Boolean(errors.description)}
+          className={input}
         />
-        {fieldErrors.message && (
-          <span className="font-body text-body-sm text-error">{fieldErrors.message}</span>
-        )}
+        {errorFor("description")}
       </label>
 
+      {quote && <p className="text-small text-text-muted">{formDict.quoteNote}</p>}
+
       {status === "success" && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="p-gutter-md rounded bg-surface-elevated border border-gold-border flex items-start gap-gutter-sm text-warm-ivory"
-        >
-          <CheckCircle2 className="w-5 h-5 text-champagne-gold shrink-0 mt-0.5" />
-          <div className="flex flex-col gap-0.5">
-            <p className="font-body text-body-sm text-warm-ivory">{feedback}</p>
-            {referenceId && (
-              <span className="font-label text-label-md text-champagne-gold">
-                Reference: {referenceId}
-              </span>
-            )}
+        <div role="status" aria-live="polite" className="flex gap-3 rounded-lg border border-success/30 bg-success/5 p-4">
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />
+          <div className="flex flex-col gap-2">
+            <p className="text-small font-semibold text-text">{formDict.successTitle}</p>
+            <p className="text-small text-text-muted">{feedback}</p>
+            {referenceId && <p className="text-small text-success">{referenceId}</p>}
+            <a href={SITE_CONFIG.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-small font-semibold text-accent hover:underline">
+              {dict.common.whatsapp}
+            </a>
           </div>
         </div>
       )}
 
       {status === "error" && feedback && (
-        <div
-          role="alert"
-          aria-live="polite"
-          className="p-gutter-md rounded bg-surface-elevated border border-error/50 flex items-start gap-gutter-sm text-error"
-        >
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-          <p className="font-body text-body-sm">{feedback}</p>
+        <div role="alert" aria-live="polite" className="flex gap-3 rounded-lg border border-error/30 bg-error/5 p-4">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-error" aria-hidden="true" />
+          <div>
+            <p className="text-small font-semibold text-error">{formDict.errorTitle}</p>
+            <p className="text-small text-text-muted">{feedback}</p>
+          </div>
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-gutter-xs">
-        <span className="font-body text-body-sm text-ivory-muted">
-          {showTimeline
-            ? "Direct engineering review · Zero sales spam."
-            : "NDA available upon request."}
-        </span>
-        <button
-          type="submit"
-          disabled={status === "submitting"}
-          className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-champagne-gold text-on-champagne-gold hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-gold focus-visible:outline-offset-2 active:bg-gold-muted transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60 font-label cursor-pointer"
-        >
-          {status === "submitting" && <Loader2 className="w-4 h-4 animate-spin" />}
-          <span className="text-label-lg font-medium">
-            {status === "submitting" ? "Sending..." : submitLabel}
-          </span>
+      <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-small text-text-muted">{formDict.footnote}</p>
+        <button type="submit" disabled={status === "submitting"} className={cx(buttonPrimary, "w-full sm:w-auto")}>
+          {status === "submitting" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {status === "submitting" ? formDict.submitting : formDict.submit}
         </button>
       </div>
     </form>

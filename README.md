@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tech Navira Website
 
-## Getting Started
+Premium, bilingual (English + हिन्दी) website for Tech Navira — a new technology company building custom software, websites and applications, AI solutions and IoT systems.
 
-First, run the development server:
+## Stack
 
-```bash
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict)
+- Tailwind CSS 4 with a custom token layer in `src/app/globals.css`
+- Framer Motion for restrained reveal/hover interactions
+- `next/font`: Inter, Inter Tight, Noto Sans Devanagari
+
+## Run locally
+
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Every page load (including a refresh) shows a small language chooser for 5 seconds — it does not block the page (top-right on desktop, app-style bottom sheet on mobile). Pick English or हिन्दी to switch; if you do nothing, the site stays in the current language (English by default). To change the language again, refresh the page to bring the chooser back.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other commands:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+## Routes
 
-To learn more about Next.js, take a look at the following resources:
+Every page exists in both languages:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Route | Page |
+|---|---|
+| `/en`, `/hi` | Home |
+| `/en/services`, `/hi/services` | Services |
+| `/en/projects`, `/hi/projects` | Our Work (capability demos) |
+| `/en/products`, `/hi/products` | Products |
+| `/en/products/navira-ledger-pro`, `/hi/products/navira-ledger-pro` | Product concept |
+| `/en/about`, `/hi/about` | About Us |
+| `/en/contact`, `/hi/contact` | Contact / project enquiry (`?quote=1` for quote context) |
+| `/en/privacy`, `/hi/privacy` | Privacy Policy (draft — review required) |
+| `/en/terms`, `/hi/terms` | Terms and Conditions (draft — review required) |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`POST /api/contact` handles enquiries. `sitemap.xml` and `robots.txt` are generated automatically.
 
-## Deploy on Vercel
+## Language architecture
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Dictionaries: `src/i18n/dictionaries/en.ts` and `hi.ts` (typed; Hindi must satisfy the English shape).
+- `src/proxy.ts` localizes unprefixed URLs using the `tn-locale` cookie, defaulting to English.
+- `LanguageChooser` is a small non-blocking side widget shown once per page load (5 seconds, auto-dismiss). It preserves the current page, stores the preference in `localStorage` and a cookie, and uses client-side navigation. It does not reappear during client-side navigation — only on a full reload.
+- Per-route metadata includes localized titles/descriptions, canonical URLs and `hreflang`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for sitemap, robots and metadata (defaults to `https://technavira.com`) |
+| `ENQUIRY_WEBHOOK_URL` | Optional monitored destination for full enquiry payloads. If unset, only non-PII metadata is logged locally. |
+
+Never commit real credentials.
+
+## Honest content policy
+
+This site does not claim clients, testimonials, awards, certifications, years of experience or deployed products that do not exist. Product pages show real development status, and all interface visuals are labelled as illustrative. Founder details, social profiles and legal text are intentionally left as configurable placeholders until verified.
+
+## Documentation
+
+- `website-audit.md` — Phase 1 codebase audit
+- `redesign-plan.md` — phased improvement plan
+- `IMPLEMENTATION_LOG.md` — what was implemented, QA results and owner action items

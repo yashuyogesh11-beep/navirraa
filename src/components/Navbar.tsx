@@ -1,143 +1,243 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import { NAV_LINKS, SITE_CONFIG } from "@/lib/site-config";
+import { ChevronDown, Menu, X } from "lucide-react";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { SITE_CONFIG } from "@/lib/site-config";
+import { buttonPrimary, container, cx } from "@/lib/ui";
 
-export function Navbar() {
+interface NavbarProps {
+  locale: Locale;
+  nav: Dictionary["nav"];
+  serviceItems: { id: string; title: string }[];
+  productTitle: string;
+}
+
+const mainLinks = [
+  { key: "home", path: "" },
+  { key: "services", path: "/services" },
+  { key: "work", path: "/projects" },
+  { key: "products", path: "/products" },
+  { key: "about", path: "/about" },
+  { key: "contact", path: "/contact" },
+] as const;
+
+export function Navbar({ locale, nav, serviceItems, productTitle }: NavbarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const isHome = pathname === "/";
+  const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Dropdowns close on outside click, Escape, or navigation — without extra state.
   useEffect(() => {
-    setMobileOpen(false);
+    const closeMenus = () => {
+      navRef.current?.querySelectorAll("details").forEach((detail) => {
+        detail.open = false;
+      });
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      const root = navRef.current;
+      if (root && event.target instanceof Node && root.contains(event.target)) return;
+      closeMenus();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenus();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    navRef.current?.querySelectorAll("details").forEach((detail) => {
+      detail.open = false;
+    });
   }, [pathname]);
 
-  const showSolidBar = scrolled || !isHome || mobileOpen;
+  const href = (path: string) => (path ? `/${locale}${path}` : `/${locale}`);
+  const isActive = (path: string) =>
+    path === "" ? pathname === href("") : pathname === href(path) || pathname.startsWith(`${href(path)}/`);
 
   return (
     <header
-      id="site-navbar"
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ease-out border-b ${
-        showSolidBar
-          ? "bg-deep-black/90 backdrop-blur-md border-border-subtle"
-          : "bg-transparent border-transparent"
-      }`}
+      className={cx(
+        "sticky top-0 z-50 border-b transition-colors duration-200",
+        scrolled || mobileOpen
+          ? "border-border bg-surface/95 shadow-card backdrop-blur"
+          : "border-transparent bg-bg/70"
+      )}
     >
-      <div className="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
-        {/* Left: Exact Transparent TN Emblem Logo Only (No recreated text or box) */}
-        <Link
-          href="/"
-          aria-label="TECH NAVIRA Home"
-          className="flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-gold rounded-sm shrink-0"
-        >
-          <Image
-            src={SITE_CONFIG.logoSrc}
-            alt={SITE_CONFIG.logoAlt}
-            width={52}
-            height={44}
-            priority
-            className="h-11 w-auto object-contain"
-          />
+      <div className={cx(container, "flex h-18 items-center justify-between gap-4 py-3")}>
+        <Link href={href("")} aria-label={nav.home} className="flex shrink-0 items-center rounded-lg">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-text p-1.5">
+            <Image
+              src={SITE_CONFIG.logoSrc}
+              alt={SITE_CONFIG.logoAlt}
+              width={44}
+              height={44}
+              priority
+              className="h-full w-auto object-contain"
+            />
+          </span>
+          <span className="ml-2 hidden font-display text-lg font-semibold tracking-tight sm:inline">
+            {SITE_CONFIG.brandName}
+          </span>
         </Link>
 
-        {/* Center: Desktop Navigation Links */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-gutter-xl">
-          {NAV_LINKS.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        <nav
+          ref={navRef}
+          aria-label={nav.primary}
+          className="hidden items-center gap-7 lg:flex"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("summary")) return;
+            navRef.current?.querySelectorAll("details").forEach((detail) => {
+              detail.open = false;
+            });
+          }}
+        >
+          {mainLinks.map((item) => {
+            const active = isActive(item.path);
+            const label = nav[item.key];
+            const hasMenu = item.key === "services" || item.key === "products";
+
+            if (!hasMenu) {
+              return (
+                <Link
+                  key={item.key}
+                  href={href(item.path)}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(
+                    "text-small font-medium transition-colors hover:text-accent",
+                    active ? "text-accent" : "text-text-muted"
+                  )}
+                >
+                  {label}
+                </Link>
+              );
+            }
+
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`font-label text-label-lg transition-colors duration-200 ${
-                  isActive
-                    ? "text-champagne-gold"
-                    : "text-ivory-muted hover:text-champagne-gold"
-                }`}
+              <details
+                key={item.key}
+                className="group relative"
+                onToggle={(event) => {
+                  if (!event.currentTarget.open) return;
+                  navRef.current?.querySelectorAll("details").forEach((detail) => {
+                    if (detail !== event.currentTarget) detail.open = false;
+                  });
+                }}
               >
-                {item.label}
-              </Link>
+                <summary
+                  className={cx(
+                    "flex cursor-pointer list-none items-center gap-1 text-small font-medium transition-colors hover:text-accent",
+                    active ? "text-accent" : "text-text-muted"
+                  )}
+                >
+                  {label}
+                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div
+                  className="absolute left-0 top-full z-50 mt-3 w-64 rounded-card border border-border bg-surface p-2 shadow-raised"
+                  onClick={(event) => {
+                    const detail = event.target instanceof Element ? event.target.closest("details") : null;
+                    if (detail) detail.open = false;
+                  }}
+                >
+                  <Link
+                    href={href(item.path)}
+                    className="block rounded-md px-3 py-2 text-small text-text-subtle transition-colors hover:bg-surface hover:text-accent"
+                  >
+                    {item.key === "services" ? nav.servicesMenu : nav.productsMenu}
+                  </Link>
+                  {item.key === "services"
+                    ? serviceItems.map((service) => (
+                        <Link
+                          key={service.id}
+                          href={`${href("/services")}#${service.id}`}
+                          className="block rounded-md px-3 py-2 text-small text-text-subtle transition-colors hover:bg-surface hover:text-accent"
+                        >
+                          {service.title}
+                        </Link>
+                      ))
+                    : (
+                        <Link
+                          href={href("/products/navira-ledger-pro")}
+                          className="block rounded-md px-3 py-2 text-small text-text-subtle transition-colors hover:bg-surface hover:text-accent"
+                        >
+                          {productTitle}
+                        </Link>
+                      )}
+                </div>
+              </details>
             );
           })}
         </nav>
 
-        {/* Right: Consultation CTA + Mobile Toggle */}
-        <div className="flex items-center gap-gutter-md">
-          <Link
-            href="/contact"
-            className="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-champagne-gold text-on-champagne-gold hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-gold focus-visible:outline-offset-2 active:bg-gold-muted transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] font-label whitespace-nowrap"
-          >
-            <span className="text-label-lg font-medium">Get a Free Consultation</span>
+        <div className="flex items-center gap-3">
+          <Link href={href("/contact")} className={cx(buttonPrimary, "hidden md:inline-flex")}>
+            {nav.cta}
           </Link>
-
           <button
-            id="mobile-menu-toggle"
             type="button"
-            aria-label="Toggle navigation menu"
+            aria-label={mobileOpen ? nav.closeMenu : nav.openMenu}
             aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-border-subtle bg-surface-card text-warm-ivory hover:border-champagne-gold hover:text-champagne-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-gold transition-colors duration-200"
+            aria-controls="mobile-nav"
+            onClick={() => setMobileOpen((open) => !open)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-text lg:hidden"
           >
-            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            id="mobile-nav-drawer"
+            id="mobile-nav"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="lg:hidden overflow-hidden bg-deep-black/95 backdrop-blur-md border-b border-border-subtle px-gutter-lg py-gutter-lg"
+            transition={{ duration: 0.2 }}
+            className="max-h-[calc(100vh-4.5rem)] overflow-x-hidden overflow-y-auto border-t border-border bg-surface lg:hidden"
           >
-            <nav aria-label="Mobile Navigation" className="flex flex-col gap-gutter-md">
-              {NAV_LINKS.map((item) => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`font-label text-label-lg py-1 transition-colors duration-200 ${
-                      isActive
-                        ? "text-champagne-gold"
-                        : "text-ivory-muted hover:text-champagne-gold"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
+            <nav aria-label={nav.mobile} className={cx(container, "flex flex-col gap-1 py-5")}>
+              {mainLinks.map((item) => (
+                <Link
+                  key={item.key}
+                  href={href(item.path)}
+                  aria-current={isActive(item.path) ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cx(
+                    "rounded-md px-3 py-2.5 text-body font-medium",
+                    isActive(item.path) ? "bg-surface text-accent" : "text-text-subtle"
+                  )}
+                >
+                  {nav[item.key]}
+                </Link>
+              ))}
               <Link
-                href="/contact"
-                className="mt-gutter-sm inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-champagne-gold text-on-champagne-gold hover:bg-gold-light font-label text-label-lg font-medium transition-colors duration-200"
+                href={href("/contact")}
+                onClick={() => setMobileOpen(false)}
+                className={cx(buttonPrimary, "mt-1 w-full")}
               >
-                Get a Free Consultation
+                {nav.cta}
               </Link>
             </nav>
           </motion.div>
