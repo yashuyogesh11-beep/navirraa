@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, Bell, Check, ClipboardList, FileText, Globe, Play, Workflow } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { container, cx, eyebrow, section } from "@/lib/ui";
+import { StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
+import { SectionHeading } from "@/components/PageHero";
+import { container, cx, section } from "@/lib/ui";
 
 export type VisualKind = "billing" | "web" | "automation" | "monitoring";
 
@@ -123,7 +125,7 @@ export function DemoCard({
   src?: string;
 }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card">
+    <article className="group flex h-full flex-col overflow-hidden rounded-card border border-border/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/70 hover:shadow-raised">
       <div className="demo-frame">
         {src ? (
           <video className="demo-video" controls preload="metadata" src={src} aria-label={item.title} />
@@ -131,7 +133,9 @@ export function DemoCard({
           <div className="demo-placeholder">
             <VisualPanel kind={kindForDemo(item.id)} wide />
             <span className="demo-status">
-              <Play className="h-3 w-3" aria-hidden="true" />
+              <span className="grid h-4 w-4 place-items-center rounded-full bg-accent-fill text-on-accent">
+                <Play className="h-2 w-2 fill-current" aria-hidden="true" />
+              </span>
               {badge}
             </span>
           </div>
@@ -140,7 +144,7 @@ export function DemoCard({
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="font-display text-body font-semibold text-text">{item.title}</h3>
         <p className="text-small text-text-muted">{item.description}</p>
-        <p className="mt-auto border-t border-border pt-3 text-small text-text-subtle">{item.detail}</p>
+        <p className="mt-auto border-t border-border-light pt-3 text-small text-text-subtle">{item.detail}</p>
       </div>
     </article>
   );
@@ -164,29 +168,31 @@ export function DemoGallery({
   const items = limit ? demos.items.slice(0, limit) : demos.items;
 
   return (
-    <section className={cx(section, "border-b border-border bg-surface-light/40")} id={id}>
+    <section className={cx(section, "relative border-b border-border bg-surface-light/40")} id={id}>
       <div className={container}>
         {showHeader ? (
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-3xl">
-              <p className={eyebrow}>{demos.eyebrow}</p>
-              <h2 className="mt-4 font-display text-section text-text">{demos.title}</h2>
-              <p className="mt-4 text-lead text-text-muted">{demos.subtitle}</p>
-            </div>
-            {ctaHref ? (
-              <Link href={ctaHref} className="inline-flex items-center gap-1.5 text-small font-semibold text-accent hover:text-accent-light">
-                {demos.cta}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            ) : null}
-          </div>
+          <SectionHeading
+            eyebrow={demos.eyebrow}
+            title={demos.title}
+            description={demos.subtitle}
+            action={
+              ctaHref ? (
+                <Link href={ctaHref} className="group inline-flex items-center gap-1.5 text-small font-semibold text-accent transition-colors hover:text-accent-dark">
+                  {demos.cta}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              ) : undefined
+            }
+          />
         ) : null}
 
-        <div className={cx("grid gap-5 md:grid-cols-2 lg:grid-cols-3", showHeader && "mt-7")}>
+        <StaggerGroup className={cx("grid gap-5 md:grid-cols-2 lg:grid-cols-3", showHeader && "mt-10")}>
           {items.map((item) => (
-            <DemoCard key={item.id} item={item} badge={common.demoComingSoon} />
+            <StaggerItem key={item.id} className="h-full">
+              <DemoCard item={item} badge={common.demoComingSoon} />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );
@@ -195,31 +201,42 @@ export function DemoGallery({
 /** A plain before/after comparison that explains the value of the right tool. */
 export function BeforeAfter({ dict }: { dict: Dictionary["servicesPage"]["beforeAfter"] }) {
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      <div className="rounded-card border border-border bg-surface p-6">
-        <p className="text-label uppercase tracking-[0.08em] text-text-subtle">{dict.beforeTitle}</p>
-        <ul className="mt-5 flex flex-col gap-4">
-          {dict.before.map((item) => (
-            <li key={item} className="flex items-start gap-3 text-body text-text-muted">
-              <span className="ba-mark ba-mark-before" aria-hidden="true">–</span>
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="rounded-card border border-accent/40 bg-surface p-6">
-        <p className="text-label uppercase tracking-[0.08em] text-accent">{dict.afterTitle}</p>
-        <ul className="mt-5 flex flex-col gap-4">
-          {dict.after.map((item) => (
-            <li key={item} className="flex items-start gap-3 text-body text-text">
-              <span className="ba-mark ba-mark-after" aria-hidden="true">
-                <Check className="h-3.5 w-3.5" />
-              </span>
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <StaggerGroup className="grid gap-5 md:grid-cols-2">
+      <StaggerItem>
+        <div className="relative h-full overflow-hidden rounded-card border border-border bg-white p-6 sm:p-8">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-text-subtle/40" aria-hidden="true" />
+            <p className="text-label uppercase text-text-subtle">{dict.beforeTitle}</p>
+          </div>
+          <ul className="mt-6 flex flex-col gap-4">
+            {dict.before.map((item) => (
+              <li key={item} className="flex items-start gap-3 text-body text-text-muted">
+                <span className="ba-mark ba-mark-before" aria-hidden="true">–</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </StaggerItem>
+      <StaggerItem>
+        <div className="relative h-full overflow-hidden rounded-card border border-accent/20 bg-gradient-to-br from-accent-tint to-white p-6 shadow-card sm:p-8">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-accent-fill" aria-hidden="true" />
+            <p className="text-label uppercase text-accent">{dict.afterTitle}</p>
+          </div>
+          <ul className="mt-6 flex flex-col gap-4">
+            {dict.after.map((item) => (
+              <li key={item} className="flex items-start gap-3 text-body font-medium text-text">
+                <span className="ba-mark ba-mark-after" aria-hidden="true">
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <span className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-accent-fill/30 blur-2xl" aria-hidden="true" />
+        </div>
+      </StaggerItem>
+    </StaggerGroup>
   );
 }

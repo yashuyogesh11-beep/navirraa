@@ -1,11 +1,23 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Plus } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
+import { BillingDashboard } from "@/components/BillingDashboard";
+import { Reveal, SplitText, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { DemoGallery, VisualPanel } from "@/components/Visuals";
-import { buttonPrimary, buttonQuiet, buttonSecondary, card, container, cx, eyebrow, section } from "@/lib/ui";
+import { SectionHeading } from "@/components/PageHero";
+import {
+  buttonLime,
+  buttonPrimary,
+  buttonQuiet,
+  buttonSecondary,
+  container,
+  cx,
+  eyebrow,
+  section,
+} from "@/lib/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -17,225 +29,328 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) return null;
   const dict = getDictionary(lang);
   const href = (path: string) => `/${lang}${path}`;
+  const marquee = [...dict.home.services.items, ...dict.home.services.items];
 
   return (
     <>
-      {/* Hero — promise, pitch and action first; then a clearly illustrative product view. */}
-      <section className={cx(section, "hero-surface border-b border-border")}>
-        <div className={cx(container, "grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-start")}>
-          {/* Mobile reads promise → pitch → action; desktop keeps the two-column layout. */}
-          <div className="lg:col-span-7">
-            <p className={eyebrow}>{dict.home.hero.eyebrow}</p>
-            <h1 className="mt-4 font-display text-hero text-text sm:mt-5">{dict.home.hero.title}</h1>
-            <p className="mt-4 max-w-2xl text-body text-text-muted sm:mt-6 sm:text-lead">
-              {dict.home.hero.description}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3 sm:mt-8">
-              <Link href={href("/services")} className={cx(buttonPrimary, "w-full sm:w-auto")}>
-                {dict.home.hero.primary}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link href={href("/contact")} className={cx(buttonSecondary, "w-full sm:w-auto")}>
-                {dict.home.hero.secondary}
-              </Link>
-            </div>
+      {/* Hero — existing promise and actions, paired with an illustrative billing dashboard. */}
+      <section className="hero-aurora relative overflow-hidden border-b border-border">
+        <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-80" aria-hidden="true" />
+        <div
+          className={cx(
+            container,
+            "relative grid gap-12 py-14 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-24"
+          )}
+        >
+          <div className="lg:col-span-5">
+            <Reveal y={14}>
+              <p className={eyebrow}>
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-fill" aria-hidden="true" />
+                {dict.home.hero.eyebrow}
+              </p>
+            </Reveal>
+            <h1 className="mt-5 font-display text-hero text-text sm:mt-6">
+              <SplitText text={dict.home.hero.title} delay={0.06} />
+            </h1>
+            <Reveal delay={0.26}>
+              <p className="mt-5 max-w-xl text-body text-text-muted sm:mt-6 sm:text-lead">
+                {dict.home.hero.description}
+              </p>
+            </Reveal>
+            <Reveal delay={0.36}>
+              <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
+                <Link href={href("/services")} className={cx(buttonPrimary, "w-full sm:w-auto")}>
+                  {dict.home.hero.primary}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link href={href("/contact")} className={cx(buttonSecondary, "w-full sm:w-auto")}>
+                  {dict.home.hero.secondary}
+                </Link>
+              </div>
+            </Reveal>
           </div>
 
-          <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
-            <p className="text-label uppercase tracking-[0.08em] text-accent">{dict.home.hero.visualCaption}</p>
-            <div className="mt-3 overflow-hidden rounded-card border border-border bg-surface shadow-card">
-              {/* Window chrome makes the panel read as software, not a brochure. */}
-              <div className="flex items-center justify-between gap-3 border-b border-border bg-text px-4 py-3">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2 w-2 rounded-full bg-white/25" />
-                  <span className="h-2 w-2 rounded-full bg-white/25" />
-                  <span className="h-2 w-2 rounded-full bg-accent-fill" />
-                </div>
-                <span className="text-label uppercase tracking-[0.1em] text-white/70">{dict.common.demo}</span>
-              </div>
-              <div className="p-5 sm:p-7">
-                <ol className="flow-list">
-                  {dict.home.hero.points.map((point, index) => (
-                    <li key={point.title}>
-                      <span className="flow-index">0{index + 1}</span>
-                      <div>
-                        <h2 className="font-display text-body font-semibold leading-snug text-text">{point.title}</h2>
-                        <p className="mt-1 text-small text-text-muted">{point.desc}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+          <div className="relative lg:col-span-7 lg:pl-6">
+            <Reveal delay={0.2} y={34}>
+              <BillingDashboard label={dict.common.illustrative} />
+            </Reveal>
+            <Reveal delay={0.5}>
+              <p className="mt-4 text-center text-label uppercase text-text-subtle lg:mt-12">{dict.common.illustrative}</p>
+            </Reveal>
+          </div>
+        </div>
+
+        {/* Existing hero points, kept in full. */}
+        <div className="relative border-t border-border bg-white/55 backdrop-blur">
+          <div className={container}>
+            <div className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:gap-8">
+              <p className="shrink-0 text-label uppercase text-text-subtle">{dict.home.hero.visualCaption}</p>
+              <div className="grid flex-1 gap-4 sm:grid-cols-3">
+                {dict.home.hero.points.map((point, index) => (
+                  <div key={point.title} className="flex items-start gap-3">
+                    <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent">
+                      <Check className="h-3 w-3" aria-hidden="true" strokeWidth={3} />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-small font-semibold text-text">{point.title}</h2>
+                      <p className="mt-0.5 text-small text-text-muted">{point.desc}</p>
+                    </div>
+                    <span className="ml-auto hidden font-display text-label tabular-nums text-text-subtle lg:block">
+                      0{index + 1}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
-            <p className="mt-2 text-label text-text-subtle">{dict.common.illustrative}</p>
           </div>
         </div>
       </section>
 
-      {/* Services — problem, solution, result, and a diagram for each. */}
-      <section className={cx(section, "border-b border-border")}>
-        <div className={container}>
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className={eyebrow}>{dict.home.services.eyebrow}</p>
-              <h2 className="mt-4 font-display text-section text-text">{dict.home.services.title}</h2>
-              <p className="mt-4 max-w-2xl text-lead text-text-muted">{dict.home.services.subtitle}</p>
-            </div>
-            <Link href={href("/services")} className={buttonQuiet}>
-              {dict.home.services.cta}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+      {/* Capability marquee — existing service names only. */}
+      <div className="marquee border-b border-white/10 bg-text py-3.5 text-white" aria-hidden="true">
+        <div className="marquee-track">
+          {marquee.map((item, index) => (
+            <span
+              key={`${item.title}-${index}`}
+              className="flex shrink-0 items-center gap-6 px-6 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-white/70"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-fill" />
+              {item.title}
+            </span>
+          ))}
+        </div>
+      </div>
 
-          <div className="mt-7 grid gap-5 md:grid-cols-2">
+      {/* Services — problem, solution, result, and a diagram for each. */}
+      <section className={cx(section, "relative border-b border-border")}>
+        <div className={container}>
+          <SectionHeading
+            eyebrow={dict.home.services.eyebrow}
+            title={dict.home.services.title}
+            description={dict.home.services.subtitle}
+            action={
+              <Link href={href("/services")} className={buttonQuiet}>
+                {dict.home.services.cta}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            }
+          />
+
+          <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-2">
             {dict.home.services.items.map((item, index) => (
-              <article key={item.title} className={cx(card, "flex flex-col gap-5 p-5 sm:p-6")}>
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                  <div className="w-full shrink-0 sm:w-40">
-                    <VisualPanel kind={item.visual} />
+              <StaggerItem key={item.title}>
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/80 hover:shadow-raised sm:flex-row">
+                  <div className="flex w-full shrink-0 items-center justify-center bg-gradient-to-br from-accent-tint/70 via-white to-surface-light p-4 sm:w-[42%] sm:border-r sm:border-border-light">
+                    <div className="w-full max-w-[230px]">
+                      <VisualPanel kind={item.visual} />
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex items-start justify-between gap-3">
                       <h3 className="font-display text-card text-text">{item.title}</h3>
-                      <span className="font-display text-label text-accent">0{index + 1}</span>
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-accent/15 bg-accent-tint font-display text-[10px] font-semibold tabular-nums text-accent">
+                        0{index + 1}
+                      </span>
                     </div>
                     <dl className="mt-4 flex flex-col gap-3">
                       <div>
-                        <dt className="text-label text-text-subtle">{dict.common.problem}</dt>
+                        <dt className="text-label uppercase text-text-subtle">{dict.common.problem}</dt>
                         <dd className="mt-1 text-small text-text-muted">{item.problem}</dd>
                       </div>
                       <div>
-                        <dt className="text-label text-text-subtle">{dict.common.solution}</dt>
+                        <dt className="text-label uppercase text-text-subtle">{dict.common.solution}</dt>
                         <dd className="mt-1 text-small text-text-muted">{item.solution}</dd>
                       </div>
-                      <div>
-                        <dt className="text-label text-accent">{dict.common.outcome}</dt>
-                        <dd className="mt-1 text-small text-text">{item.outcome}</dd>
+                      <div className="rounded-xl bg-accent-tint/70 px-3 py-2.5">
+                        <dt className="text-label uppercase text-accent">{dict.common.outcome}</dt>
+                        <dd className="mt-1 text-small font-medium text-text">{item.outcome}</dd>
                       </div>
                     </dl>
                   </div>
-                </div>
-              </article>
+                </article>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* Dedicated video demonstration area. */}
+      {/* Video demonstration area. */}
       <DemoGallery demos={dict.demos} common={dict.common} limit={3} ctaHref={href("/projects")} />
 
-      {/* Why choose us — three short, decision-focused points. */}
-      <section className={cx(section, "border-b border-border bg-surface")}>
+      {/* Why choose us. */}
+      <section className={cx(section, "band-lime relative overflow-hidden border-b border-border")}>
         <div className={container}>
-          <div className="max-w-3xl">
-            <p className={eyebrow}>{dict.home.why.eyebrow}</p>
-            <h2 className="mt-4 font-display text-section text-text">{dict.home.why.title}</h2>
-            <p className="mt-4 text-lead text-text-muted">{dict.home.why.subtitle}</p>
-          </div>
-          <div className="mt-7 grid gap-5 sm:grid-cols-3">
+          <SectionHeading
+            eyebrow={dict.home.why.eyebrow}
+            title={dict.home.why.title}
+            description={dict.home.why.subtitle}
+          />
+          <StaggerGroup className="mt-10 grid gap-5 sm:grid-cols-3">
             {dict.home.why.items.map((item, index) => (
-              <div key={item.title} className={card}>
-                <span className="font-display text-label text-accent">0{index + 1}</span>
-                <h3 className="mt-3 font-display text-card text-text">{item.title}</h3>
-                <p className="mt-2 text-small text-text-muted">{item.desc}</p>
-              </div>
+              <StaggerItem key={item.title}>
+                <div className="group relative h-full overflow-hidden rounded-card border border-white/70 bg-white/80 p-6 shadow-card backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-raised">
+                  <span className="font-display text-3xl font-semibold tracking-tight text-accent/35 transition-colors group-hover:text-accent/70">
+                    0{index + 1}
+                  </span>
+                  <h3 className="mt-4 font-display text-card text-text">{item.title}</h3>
+                  <p className="mt-2 text-small leading-relaxed text-text-muted">{item.desc}</p>
+                  <span className="absolute -right-6 -top-6 h-16 w-16 rounded-full bg-accent-fill/30 blur-xl" aria-hidden="true" />
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
       {/* Work — honest, clearly labelled examples. */}
-      <section className={cx(section, "border-b border-border")}>
+      <section className={cx(section, "relative border-b border-border")}>
         <div className={container}>
-          <div className="max-w-3xl">
-            <p className={eyebrow}>{dict.home.work.eyebrow}</p>
-            <h2 className="mt-4 font-display text-section text-text">{dict.home.work.title}</h2>
-            <p className="mt-4 text-lead text-text-muted">{dict.home.work.subtitle}</p>
-          </div>
-          <div className="mt-7 grid gap-5 md:grid-cols-3">
-            {dict.home.work.items.map((item) => (
-              <article key={item.title} className={card}>
-                <span className="rounded-full border border-accent/40 px-2.5 py-1 text-label text-accent">{item.status}</span>
-                <h3 className="mt-4 font-display text-card text-text">{item.title}</h3>
-                <p className="mt-2 text-small text-text-muted">{item.desc}</p>
-              </article>
+          <SectionHeading
+            eyebrow={dict.home.work.eyebrow}
+            title={dict.home.work.title}
+            description={dict.home.work.subtitle}
+            action={
+              <Link href={href("/projects")} className={buttonSecondary}>
+                {dict.home.work.cta}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-3">
+            {dict.home.work.items.map((item, index) => (
+              <StaggerItem key={item.title}>
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border/80 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/70 hover:shadow-raised">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/15 bg-accent-tint px-2.5 py-1 text-label uppercase text-accent">
+                      <span className="h-1 w-1 rounded-full bg-accent-fill" />
+                      {item.status}
+                    </span>
+                    <span className="font-display text-label tabular-nums text-text-subtle">0{index + 1}</span>
+                  </div>
+                  <h3 className="mt-5 font-display text-card text-text">{item.title}</h3>
+                  <p className="mt-2 text-small leading-relaxed text-text-muted">{item.desc}</p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-small font-semibold text-accent opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100">
+                    {dict.common.readMore}
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </article>
+              </StaggerItem>
             ))}
-          </div>
-          <div className="mt-8">
-            <Link href={href("/projects")} className={buttonQuiet}>
-              {dict.home.work.cta}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* Process — a five-step flow, not a wall of text. */}
-      <section className={cx(section, "border-b border-border bg-surface-light/40")}>
+      {/* Process — five connected steps. */}
+      <section className={cx(section, "relative border-b border-border bg-surface-light/40")}>
         <div className={container}>
-          <p className={eyebrow}>{dict.home.process.eyebrow}</p>
-          <h2 className="mt-4 font-display text-section text-text">{dict.home.process.title}</h2>
-          <p className="mt-4 max-w-2xl text-lead text-text-muted">{dict.home.process.subtitle}</p>
-          <ol className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <SectionHeading
+            eyebrow={dict.home.process.eyebrow}
+            title={dict.home.process.title}
+            description={dict.home.process.subtitle}
+          />
+          <StaggerGroup className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {dict.home.process.steps.map((step, index) => (
-              <li key={step.title} className="rounded-card border border-border bg-surface p-5 shadow-card">
-                <span className="font-display text-label text-accent">0{index + 1}</span>
-                <h3 className="mt-3 font-display text-body font-semibold leading-snug text-text">{step.title}</h3>
-                <p className="mt-2 text-small text-text-muted">{step.desc}</p>
-              </li>
+              <StaggerItem key={step.title} className="h-full">
+                <div className="group relative flex h-full flex-col rounded-card border border-border/80 bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/70">
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-fill font-display text-[11px] font-bold text-on-accent">
+                      {index + 1}
+                    </span>
+                    <span className="font-display text-[10px] font-semibold uppercase tracking-[0.12em] text-text-subtle">
+                      0{index + 1}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 font-display text-body font-semibold leading-snug text-text">{step.title}</h3>
+                  <p className="mt-2 text-small text-text-muted">{step.desc}</p>
+                </div>
+              </StaggerItem>
             ))}
-          </ol>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* Industries — compact, one line each. */}
-      <section className={cx(section, "border-b border-border")}>
+      {/* Industries. */}
+      <section className={cx(section, "relative border-b border-border")}>
         <div className={container}>
-          <p className={eyebrow}>{dict.home.industries.eyebrow}</p>
-          <h2 className="mt-4 font-display text-section text-text">{dict.home.industries.title}</h2>
-          <p className="mt-4 max-w-2xl text-lead text-text-muted">{dict.home.industries.subtitle}</p>
-          <div className="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          <SectionHeading
+            eyebrow={dict.home.industries.eyebrow}
+            title={dict.home.industries.title}
+            description={dict.home.industries.subtitle}
+          />
+          <StaggerGroup className="mt-10 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {dict.home.industries.items.map((item) => (
-              <div key={item.title} className="border-t border-border pt-4">
-                <h3 className="font-display text-body font-semibold text-text">{item.title}</h3>
-                <p className="mt-1 text-small text-text-muted">{item.desc}</p>
-              </div>
+              <StaggerItem key={item.title}>
+                <div className="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-4 transition-colors hover:border-border hover:bg-white">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent-fill ring-4 ring-accent-tint transition-transform group-hover:scale-125" />
+                  <div>
+                    <h3 className="font-display text-body font-semibold text-text">{item.title}</h3>
+                    <p className="mt-1 text-small text-text-muted">{item.desc}</p>
+                  </div>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* FAQ — only the questions a visitor needs before getting in touch. */}
+      {/* FAQ. */}
       <section className={section}>
-        <div className={container}>
-          <p className={eyebrow}>{dict.home.faq.eyebrow}</p>
-          <h2 className="mt-4 font-display text-section text-text">{dict.home.faq.title}</h2>
-          <p className="mt-4 text-lead text-text-muted">{dict.home.faq.subtitle}</p>
-          <div className="mt-7 grid gap-4 lg:grid-cols-2">
+        <div className={cx(container, "grid gap-10 lg:grid-cols-12 lg:gap-14")}>
+          <div className="lg:col-span-4">
+            <Reveal>
+              <p className={eyebrow}>
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-fill" aria-hidden="true" />
+                {dict.home.faq.eyebrow}
+              </p>
+              <h2 className="mt-4 font-display text-section text-text">{dict.home.faq.title}</h2>
+              <p className="mt-4 text-lead text-text-muted">{dict.home.faq.subtitle}</p>
+            </Reveal>
+          </div>
+          <div className="flex flex-col gap-3 lg:col-span-8">
             {dict.home.faq.items.map((item) => (
-              <details key={item.q} className="group rounded-card border border-border bg-surface p-5">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-display text-body font-semibold text-text">
-                  {item.q}
-                  <span className="text-accent transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-                </summary>
-                <p className="mt-3 text-small leading-relaxed text-text-muted">{item.a}</p>
-              </details>
+              <Reveal key={item.q} y={16}>
+                <details className="group rounded-2xl border border-border/80 bg-white px-5 shadow-card transition-colors open:border-accent-fill/70">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-display text-body font-semibold text-text">
+                    {item.q}
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border bg-surface-light transition-all duration-300 group-open:rotate-45 group-open:border-accent-fill group-open:bg-accent-fill">
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </summary>
+                  <p className="border-t border-border-light pb-5 pt-4 text-small leading-relaxed text-text-muted">
+                    {item.a}
+                  </p>
+                </details>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="border-t border-border bg-surface py-12">
-        <div className={cx(container, "flex flex-col gap-6 md:flex-row md:items-center md:justify-between")}>
-          <div>
-            <h2 className="font-display text-section text-text">{dict.home.final.title}</h2>
-            <p className="mt-3 max-w-xl text-lead text-text-muted">{dict.home.final.description}</p>
+      <section className="px-4 pb-8 sm:px-6">
+        <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-24 h-[380px] w-[380px] rounded-full bg-accent-fill/20 blur-[100px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:56px_56px]"
+          />
+          <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-label uppercase text-accent-fill">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-fill" />
+                {dict.home.final.cta}
+              </p>
+              <h2 className="mt-5 font-display text-section text-white">{dict.home.final.title}</h2>
+              <p className="mt-4 max-w-xl text-lead text-white/60">{dict.home.final.description}</p>
+            </div>
+            <Link href={href("/contact")} className={buttonLime}>
+              {dict.home.final.cta}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link href={href("/contact")} className={buttonPrimary}>
-            {dict.home.final.cta}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
         </div>
       </section>
     </>

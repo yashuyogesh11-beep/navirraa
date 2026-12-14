@@ -104,7 +104,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
     errors[key] ? <span className="text-small text-error">{errors[key]}</span> : null;
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-card border border-border bg-surface p-6 sm:p-8">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-card border border-border/80 bg-white/85 p-6 shadow-card backdrop-blur sm:p-8">
       <div className="hidden" aria-hidden="true">
         <label>
           Website
@@ -241,7 +241,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
 
       <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-small text-text-muted">{formDict.footnote}</p>
-        <button type="submit" disabled={status === "submitting"} className={cx(buttonPrimary, "w-full sm:w-auto")}>
+        <button type="submit" disabled={status === "submitting"} className={cx(buttonPrimary, "w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto")}>
           {status === "submitting" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {status === "submitting" ? formDict.submitting : formDict.submit}
         </button>

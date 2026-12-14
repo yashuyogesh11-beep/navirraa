@@ -135,3 +135,55 @@ Checks actually run (not assumed):
 - Re-verified: `tsc`, ESLint, production build (24 pages), and 12 English/Hindi routes over HTTP — new brand present, old brand absent, hero diagram before description in the DOM.
 - **Navbar dropdowns now close on outside click:** `Navbar.tsx` closes all open `<details>` menus on `pointerdown` outside the nav, on Escape, on any nav-link click (summary clicks excluded so the native toggle still works), and on route change. Opening one menu also closes the other. Implemented with DOM refs only — no new React state.
 - **Removed the disclaimer captions at the owner's request:** "Illustration — not a live product", "Illustration — a concept interface, not a live product" and the demo note "These videos are still being produced…" (plus Hindi equivalents) were deleted from both dictionaries, from `Visuals.tsx`, from all pages that passed them as props, and from the now-unused `.viz-caption` CSS. Product-status wording such as "Concept in progress" / "In Development" and the "Video coming soon" badge was kept. No caption text remains in the rendered HTML.
+
+---
+
+## Premium SaaS visual redesign — Ramp-inspired (2026-12-14)
+
+**Goal:** replace the previous visual layer with a premium, confident SaaS presentation — white/off-white surfaces, near-black type, neon-lime accents, glass surfaces, bold display typography and restrained motion — while preserving **all existing content, routes, dictionaries, forms and SEO**.
+
+### Design system
+
+- New palette and tokens in `src/app/globals.css`: off-white `#f7f6f1`, ink `#0a0c09`, lime `#c9f53b`, olive text accent `#456208`.
+- Added grid-line atmospheres, lime hero aurora, glow, glass, marquee, dark-panel, dashboard, button, focus and section utilities. Existing font stack (Inter / Inter Tight / Noto Sans Devanagari) was kept.
+- Shared class tokens refreshed in `src/lib/ui.ts`.
+- `MotionPrimitives.tsx` expanded with `Reveal`, `StaggerGroup`, `StaggerItem`, `SplitText`, `Floating` and `ScrollProgress`, all wrapped in `MotionConfig reducedMotion="user"`.
+- Added `BillingDashboard.tsx`: a code-drawn, clearly labelled **illustrative** billing/GST interface (sidebar, stats, animated revenue line, invoice table, payment toast, GST preview). Every figure is sample UI data; no real business data was introduced.
+- Added `PageHero.tsx` with shared `PageHero`, `SectionHeading` and `SectionShell` primitives.
+
+### Shell and navigation
+
+- `Navbar.tsx` rebuilt: persistent **EN / हिं** segmented toggle in the desktop header and mobile drawer, active lime underline (including Services/Products dropdowns), glass sticky state, scroll progress line, Escape/outside-click/route-change dropdown closing, and a mobile drawer with body-scroll lock.
+- Deleted the old automatic `LanguageChooser` popup and its layout usage. The `languagePrompt` dictionary keys remain unused; no dictionary content was edited.
+- Header CTA is shown from 640 px upward and at ≥1280 px; between 1024–1279 px it is hidden while the full desktop nav is shown, so nav labels never wrap. Contact remains one click away in the nav.
+- `Footer.tsx` rebuilt as a dark ink panel with a large brand watermark and verified contact details unchanged.
+
+### Pages
+
+- **Home:** new hero with the illustrative dashboard, original hero points strip, capability marquee, service cards with code-drawn diagrams, demonstration gallery, why-us band, example work, five-step process, industries, FAQ and dark CTA.
+- **Services, Projects, Products, Product detail, About, Contact, Privacy, Terms, 404 and error:** recoloured and re-laid-out around the same sections and dictionary keys.
+- Product catalog search/filter, product capability tabs, contact form and locale switch were restyled only.
+
+### Verification actually run
+
+| Check | Result |
+|---|---|
+| `node node_modules/typescript/bin/tsc --noEmit` | Passed |
+| `node node_modules/eslint/bin/eslint.js .` | Passed (0 errors, 0 warnings) |
+| `node node_modules/next/dist/bin/next build` | Passed — 24 static pages generated |
+| Route × width audit (18 routes × 390/768/1024/1280/1440 = 90 checks) | No horizontal overflow, exactly one `<h1>` per page, correct `<html lang>`, 0 console errors |
+| Internal links crawled from `/en` | 14 checked, no broken targets |
+| Contact API (production build) | valid → 200 + reference ID; invalid fields → 400 + localized field errors; honeypot → 200 `TN-ACCEPTED`; wrong content type → 415 |
+| Contact form UI submission | Success state rendered with reference ID and WhatsApp link; 0 console errors |
+| Product search + filter | Search narrowed 7 → 2 cards; Automation filter showed 2 cards and correct active state |
+| Product capability tabs | "Stock" tab switched the region content and active state |
+| Locale toggle | `/en/about` → `/hi/about`, `lang="hi"`, translated heading |
+| Mobile drawer | Opens, locks body scroll, links present, Escape closes, 0 console errors |
+| Reduced motion emulation | Hero visible, floating/dashboard transforms disabled, 0 console errors |
+| Visual pass | Chrome screenshots at 1440, 1280, 1024, 768 and 390 px; hero floating cards checked for overlap |
+
+Local production server used for the final pass: `http://localhost:3100`. Nothing was deployed.
+
+**Files added:** `src/components/BillingDashboard.tsx`, `src/components/PageHero.tsx`.
+**Files removed:** `src/components/LanguageChooser.tsx`.
+**Unchanged:** both dictionaries, routes, metadata, sitemap/robots, contact API contract and all verified business content.

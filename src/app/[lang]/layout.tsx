@@ -3,7 +3,6 @@ import { Inter, Inter_Tight, Noto_Sans_Devanagari } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { Footer } from "@/components/Footer";
-import { LanguageChooser } from "@/components/LanguageChooser";
 import { Navbar } from "@/components/Navbar";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -76,12 +75,6 @@ export default async function LocalizedLayout({
             {children}
           </main>
           <Footer locale={lang} dict={dict} />
-          <LanguageChooser
-            locale={lang}
-            label={dict.nav.language}
-            title={dict.languagePrompt.title}
-            subtitle={dict.languagePrompt.subtitle}
-          />
         </MotionProvider>
       </body>
     </html>
