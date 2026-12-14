@@ -187,3 +187,9 @@ Local production server used for the final pass: `http://localhost:3100`. Nothin
 **Files added:** `src/components/BillingDashboard.tsx`, `src/components/PageHero.tsx`.
 **Files removed:** `src/components/LanguageChooser.tsx`.
 **Unchanged:** both dictionaries, routes, metadata, sitemap/robots, contact API contract and all verified business content.
+
+### Deployment (2026-12-14)
+
+- Committed the redesign as `dde50ef` on `main` and pushed to `https://github.com/yashuyogesh11-beep/navirraa`.
+- Production deployment `dpl_FzE3HKy6wajnqsihhnTKqm8b13f2` reached `READY` and was aliased to **https://navirraa.vercel.app**.
+- Live checks: `/en`, `/hi`, `/en/products` return 200; the redesigned hero, bilingual content and product pages render as expected; browser screenshot showed 0 console errors.
