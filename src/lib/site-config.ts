@@ -1,7 +1,6 @@
 export const SITE_CONFIG = {
   brandName: "Tech Navira",
   email: "technavira@gmail.com",
-  hours: "Mon – Sat · 9:30 AM – 7:00 PM IST",
   whatsappNumber: "919336439733",
   get whatsappUrl() {
     return `https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(

@@ -95,7 +95,6 @@ export function Footer({ locale, dict }: FooterProps) {
                 {dict.common.whatsapp}
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
-              <p className="text-small text-white/40">{SITE_CONFIG.hours}</p>
               {SITE_CONFIG.social.map((profile) => (
                 <a
                   key={profile.href}

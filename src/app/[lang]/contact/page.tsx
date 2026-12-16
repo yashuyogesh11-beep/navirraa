@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Clock, Mail, MessageSquare } from "lucide-react";
+import { ArrowUpRight, Mail, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/MotionPrimitives";
@@ -63,15 +63,6 @@ export default async function ContactPage({
                       >
                         {SITE_CONFIG.email}
                       </a>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-tint text-accent">
-                      <Clock className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="text-label uppercase text-text-subtle">{page.direct.hours}</p>
-                      <p className="mt-1 text-small font-medium text-text">{SITE_CONFIG.hours}</p>
                     </div>
                   </div>
                 </div>

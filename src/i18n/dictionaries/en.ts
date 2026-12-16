@@ -255,7 +255,6 @@ export const en = {
       title: "Talk to us directly",
       whatsapp: "WhatsApp is usually the fastest way to reach us.",
       email: "Email",
-      hours: "Working hours",
       note: "For a faster reply, include a short description of your project when you message us.",
     },
     form: {

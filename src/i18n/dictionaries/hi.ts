@@ -257,7 +257,6 @@ export const hi: Dictionary = {
       title: "सीधे बात करें",
       whatsapp: "WhatsApp हम तक पहुँचने का सबसे तेज़ तरीका है।",
       email: "Email",
-      hours: "काम का समय",
       note: "तेज़ जवाब के लिए message में अपने project के बारे में छोटा description लिखें।",
     },
     form: {
