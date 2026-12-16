@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { MotionProvider } from "@/components/MotionPrimitives";
+import { MotionProvider, PageTransition } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { isLocale, locales } from "@/i18n/config";
 
@@ -66,13 +66,12 @@ export default async function LocalizedLayout({
             locale={lang}
             nav={dict.nav}
             serviceItems={dict.servicesPage.categories.map((category, index) => ({
-              id: ["software", "web", "ai", "iot"][index] ?? "",
+              id: ["software", "web", "ai"][index] ?? "",
               title: category.title,
             }))}
-            productTitle={dict.productsPage.featured.title}
           />
           <main id="main" className="min-h-[60vh]">
-            {children}
+            <PageTransition>{children}</PageTransition>
           </main>
           <Footer locale={lang} dict={dict} />
         </MotionProvider>

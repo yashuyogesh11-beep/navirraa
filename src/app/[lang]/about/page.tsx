@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight, Compass, Target } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
-import { SITE_CONFIG } from "@/lib/site-config";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { card, container, cx, section } from "@/lib/ui";
@@ -64,29 +63,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         </div>
       </section>
 
-      {/* Honest founder placeholder — no invented biography. */}
-      <section className={cx(section, "border-b border-border bg-surface-light/40")}>
-        <div className={container}>
-          <Reveal>
-            <div className="relative overflow-hidden rounded-card border border-border/80 bg-white p-6 shadow-card sm:p-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-text font-display text-xl font-semibold text-accent-fill">
-                  TN
-                </span>
-                <div>
-                  <p className="text-label uppercase text-text-subtle">{page.founder.title}</p>
-                  <p className="mt-2 text-lead font-medium text-text">
-                    {SITE_CONFIG.founder ? SITE_CONFIG.founder.name : page.founder.placeholder}
-                  </p>
-                  <p className="mt-2 max-w-2xl text-small text-text-muted">{page.founder.desc}</p>
-                </div>
-              </div>
-              <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent-fill/25 blur-2xl" aria-hidden="true" />
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
+      {/* How we work. */}
       <section className={cx(section, "border-b border-border")}>
         <div className={container}>
           <SectionHeading

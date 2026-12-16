@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, ScrollText } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -17,27 +17,43 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
   const { lang } = await params;
   if (!isLocale(lang)) return null;
   const dict = getDictionary(lang);
+  const legal = dict.legal;
 
   return (
     <>
-      <PageHero eyebrow={dict.footer.legalTitle} title={dict.legal.termsTitle} description={dict.legal.termsIntro} />
+      <PageHero eyebrow={dict.footer.legalTitle} title={legal.termsTitle} description={legal.termsIntro} />
       <section className={section}>
         <div className={container}>
-          <Reveal>
-            <div className="flex max-w-2xl items-start gap-4 rounded-card border border-border/80 bg-white p-6 shadow-card">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-tint text-accent">
-                <ScrollText className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <p className="text-small leading-relaxed text-text-muted">{dict.legal.reviewNote}</p>
-            </div>
-          </Reveal>
-          <Link
-            href={`/${lang}`}
-            className="mt-8 inline-flex items-center gap-2 text-small font-semibold text-accent transition-colors hover:text-accent-dark"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {dict.legal.back}
-          </Link>
+          <div className="mx-auto max-w-3xl">
+            <Reveal>
+              <article className="rounded-card border border-border/80 bg-white p-6 shadow-card sm:p-8">
+                <p className="text-label uppercase text-text-subtle">
+                  {legal.updatedLabel}: {legal.updated}
+                </p>
+                <div className="mt-6 flex flex-col gap-7">
+                  {legal.termsSections.map((item) => (
+                    <div key={item.title}>
+                      <h2 className="font-display text-card text-text">{item.title}</h2>
+                      <div className="mt-2 flex flex-col gap-2">
+                        {item.paragraphs.map((paragraph) => (
+                          <p key={paragraph} className="text-small leading-relaxed text-text-muted">
+                            {paragraph}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </Reveal>
+            <Link
+              href={`/${lang}`}
+              className="mt-8 inline-flex items-center gap-2 text-small font-semibold text-accent transition-colors hover:text-accent-dark"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {legal.back}
+            </Link>
+          </div>
         </div>
       </section>
     </>

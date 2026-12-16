@@ -1,20 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { BillingDashboard } from "@/components/BillingDashboard";
-import { ProductCatalog } from "@/components/ProductCatalog";
-import { DemoCard } from "@/components/Visuals";
+import { AppWindow, ArrowRight, Globe, Receipt, Smartphone, Workflow } from "lucide-react";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { Reveal } from "@/components/MotionPrimitives";
+import { StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
-import { buttonPrimary, buttonSecondary, container, cx, section } from "@/lib/ui";
+import { buttonPrimary, buttonQuiet, container, cx, section } from "@/lib/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   return createMetadata(lang, "/products", "products");
 }
+
+const serviceIcons = [Receipt, Globe, AppWindow, Smartphone, Workflow];
 
 export default async function ProductsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -25,77 +24,63 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
 
   return (
     <>
-      <PageHero eyebrow={dict.nav.products} title={page.heroTitle} description={page.heroDesc} />
+      <PageHero
+        eyebrow={dict.nav.products}
+        title={page.heroTitle}
+        description={page.heroDesc}
+        actions={
+          <Link href={href("/contact")} className={buttonPrimary}>
+            {dict.nav.cta}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        }
+      />
 
-      {/* Featured concept with the billing dashboard illustration. */}
-      <section className={cx(section, "hero-aurora relative overflow-hidden border-b border-border")}>
+      <section className={cx(section, "border-b border-border")}>
         <div className={container}>
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <Reveal y={16}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/15 bg-accent-tint px-3 py-1 text-label uppercase text-accent">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent-fill" />
-                    {page.featured.status}
-                  </span>
-                  <span className="text-label uppercase text-text-subtle">{page.featured.eyebrow}</span>
-                </div>
-              </Reveal>
-              <Reveal delay={0.08}>
-                <h2 className="mt-5 font-display text-section text-text">{page.featured.title}</h2>
-              </Reveal>
-              <Reveal delay={0.14}>
-                <p className="mt-4 max-w-xl text-lead text-text-muted">{page.featured.desc}</p>
-              </Reveal>
-              <Reveal delay={0.2}>
-                <ul className="mt-6 flex flex-col gap-2.5">
-                  {page.featured.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5 text-small text-text-muted">
-                      <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-fill ring-4 ring-accent-tint" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-              <Reveal delay={0.26}>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Link href={href("/products/navira-ledger-pro")} className={buttonPrimary}>
-                    {page.featured.cta}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link href={href("/contact")} className={buttonSecondary}>
-                    {page.featured.secondary}
-                  </Link>
-                </div>
-              </Reveal>
-            </div>
-            <div className="lg:col-span-7">
-              <Reveal delay={0.18} y={30}>
-                <BillingDashboard label={dict.common.illustrative} />
-              </Reveal>
-              <Reveal delay={0.45}>
-                <p className="mt-4 text-center text-label uppercase text-text-subtle lg:mt-12">{dict.common.illustrative}</p>
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
+          <SectionHeading
+            eyebrow={page.sectionEyebrow}
+            title={page.sectionTitle}
+            description={page.sectionSubtitle}
+            action={
+              <Link href={href("/services")} className={buttonQuiet}>
+                {dict.nav.services}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            }
+          />
 
-      {/* Walkthrough slot. */}
-      <section className={cx(section, "border-b border-border bg-surface-light/40")}>
-        <div className={container}>
-          <SectionHeading eyebrow={dict.demos.eyebrow} title={dict.demos.title} />
-          <div className="mt-10 max-w-xl">
-            <DemoCard item={dict.demos.items[0]} badge={dict.common.demoComingSoon} />
-          </div>
-        </div>
-      </section>
+          <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {page.items.map((item, index) => {
+              const Icon = serviceIcons[index] ?? Receipt;
+              return (
+                <StaggerItem key={item.title} className="h-full">
+                  <article className="group relative flex h-full flex-col gap-5 overflow-hidden rounded-card border border-border/80 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/70 hover:shadow-raised">
+                    <div className="flex items-center justify-between">
+                      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-tint text-accent">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-display text-label tabular-nums text-text-subtle">
+                        0{index + 1}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="font-display text-card text-text">{item.title}</h3>
+                      <p className="mt-2 text-small leading-relaxed text-text-muted">{item.description}</p>
+                    </div>
+                    <Link href={href("/contact")} className={cx(buttonQuiet, "mt-auto")}>
+                      {dict.common.discuss}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </Link>
+                    <span className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-accent-fill/0 blur-2xl transition-colors duration-300 group-hover:bg-accent-fill/25" aria-hidden="true" />
+                  </article>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
 
-      <section className={section}>
-        <div className={container}>
-          <ProductCatalog locale={lang} dict={page} common={dict.common} />
           <p className="mt-8 max-w-3xl rounded-xl border border-border/80 bg-white/70 px-4 py-3 text-small text-text-muted">
-            {page.demoNote}
+            {page.note}
           </p>
         </div>
       </section>
@@ -116,7 +101,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
               className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-fill px-6 py-3.5 text-small font-semibold text-on-accent transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-fill-hover"
             >
               {page.cta.button}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

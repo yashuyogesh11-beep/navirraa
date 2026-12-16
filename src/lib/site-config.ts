@@ -12,6 +12,4 @@ export const SITE_CONFIG = {
   logoAlt: "Tech Navira logo",
   /** Publish only verified profiles. Leave empty until real accounts are confirmed. */
   social: [] as { label: string; href: string }[],
-  /** Replace with real founder details when available. */
-  founder: null as null | { name: string; role: string; bio: string },
 } as const;

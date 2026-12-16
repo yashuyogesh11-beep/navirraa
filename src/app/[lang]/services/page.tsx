@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
-import { BeforeAfter, DemoGallery, VisualPanel } from "@/components/Visuals";
+import { BeforeAfter, VisualPanel } from "@/components/Visuals";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { buttonLime, buttonPrimary, container, cx, section } from "@/lib/ui";
@@ -20,7 +20,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
   const dict = getDictionary(lang);
   const page = dict.servicesPage;
   const href = (path: string) => `/${lang}${path}`;
-  const ids = ["software", "web", "ai", "iot"];
+  const ids = ["software", "web", "ai"];
 
   return (
     <>
@@ -49,7 +49,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
         </div>
       </section>
 
-      {/* Services — each row answers: problem, solution, benefit, fit. */}
+      {/* Services — a short plain-language summary for each offering. */}
       <section className={cx(section, "border-b border-border")}>
         <div className={container}>
           <SectionHeading
@@ -78,28 +78,17 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
                       <h3 className="font-display text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-text">
                         {category.title}
                       </h3>
-                      <div className="w-full max-w-[280px]">
-                        <VisualPanel kind={category.visual} wide />
+                      <div className="w-full">
+                        <VisualPanel kind={category.visual} variant="page" />
                       </div>
                     </div>
 
-                    <div className="grid gap-7 p-6 sm:grid-cols-2 lg:col-span-8 sm:p-8">
-                      <div>
-                        <p className="text-label uppercase text-text-subtle">{page.labels.problem}</p>
-                        <p className="mt-2 text-small leading-relaxed text-text-muted">{category.problem}</p>
-                        <p className="mt-6 text-label uppercase text-text-subtle">{page.labels.solution}</p>
-                        <p className="mt-2 text-small leading-relaxed text-text-muted">{category.solution}</p>
-                      </div>
-                      <div>
-                        <div className="rounded-xl bg-accent-tint/70 p-4">
-                          <p className="text-label uppercase text-accent">{page.labels.outcome}</p>
-                          <p className="mt-2 text-small font-medium leading-relaxed text-text">{category.outcome}</p>
-                        </div>
-                        <p className="mt-6 text-label uppercase text-text-subtle">{page.labels.who}</p>
-                        <p className="mt-2 text-small leading-relaxed text-text-muted">{category.who}</p>
-                      </div>
+                    <div className="flex flex-col justify-center gap-6 p-6 lg:col-span-8 sm:p-8">
+                      <p className="max-w-2xl text-lead leading-relaxed text-text-muted">
+                        {category.description}
+                      </p>
 
-                      <div className="border-t border-border-light pt-5 sm:col-span-2">
+                      <div className="border-t border-border-light pt-5">
                         <Link
                           href={href("/contact")}
                           className="group/link inline-flex items-center gap-2 text-small font-semibold text-accent transition-colors hover:text-accent-dark"
@@ -116,8 +105,6 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
           </div>
         </div>
       </section>
-
-      <DemoGallery demos={dict.demos} common={dict.common} limit={3} ctaHref={href("/projects")} />
 
       {/* Quotation approach. */}
       <section className="px-4 py-8 sm:px-6">

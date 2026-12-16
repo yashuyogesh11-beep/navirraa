@@ -29,6 +29,20 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/:lang(en|hi)/projects",
+        destination: "/:lang",
+        permanent: false,
+      },
+      {
+        source: "/:lang(en|hi)/products/navira-ledger-pro",
+        destination: "/:lang/products",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

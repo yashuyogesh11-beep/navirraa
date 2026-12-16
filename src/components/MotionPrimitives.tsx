@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
 import {
   MotionConfig,
   motion,
@@ -11,6 +12,37 @@ import {
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+}
+
+const subscribe = () => () => {};
+
+/**
+ * A short fade-and-lift between routes, including language switches (which
+ * change the locale segment of the path). The first paint is deliberately not
+ * animated: server-rendered content stays visible without JavaScript and the
+ * page does not flicker on load. Only client-side route changes animate, and
+ * reduced-motion users skip the transform/animation entirely.
+ */
+export function PageTransition({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const hydrated = React.useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
+  const reduceMotion = useReducedMotion();
+  const shouldAnimate = hydrated && !reduceMotion;
+
+  return (
+    <motion.div
+      key={pathname}
+      initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 /** Fade-and-rise on first scroll into view. */

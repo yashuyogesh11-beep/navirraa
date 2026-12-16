@@ -313,283 +313,39 @@ p {
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 1.15rem;
-  background: linear-gradient(160deg, #ffffff 0%, #fbfcef 100%);
+  border-radius: 1.05rem;
+  background: var(--color-surface-light);
   box-shadow: 0 20px 44px -34px rgb(10 12 9 / 0.45);
 }
 
-.viz-stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 176px;
-  padding: 1rem;
-  background:
-    radial-gradient(90% 90% at 50% 0%, rgb(201 245 59 / 0.2) 0%, rgb(201 245 59 / 0) 62%),
-    linear-gradient(to bottom, #ffffff 0%, #f4f6ea 100%);
-}
-
-.viz-panel-wide .viz-stage {
-  min-height: 220px;
-}
-
-.viz-stage-inner {
-  width: 100%;
-  max-width: 330px;
-  padding: 0.8rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.9rem;
-  background: var(--color-surface);
-  box-shadow: 0 14px 30px -24px rgb(10 12 9 / 0.4);
-}
-
-.viz-stage-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-}
-
-.viz-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.viz-dots {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.viz-dots i {
-  width: 0.38rem;
-  height: 0.38rem;
-  border-radius: 9999px;
-  background: var(--color-border);
-}
-
-.viz-dots i:first-child {
-  background: #e8b4ae;
-}
-
-.viz-dots i:nth-child(2) {
-  background: #ead9a6;
-}
-
-.viz-dots i:last-child {
-  background: #b9dc8a;
-}
-
-.viz-line {
-  display: block;
-  height: 0.4rem;
-  border-radius: 9999px;
-  background: #e8e7de;
-}
-
-.viz-line-long { width: 70%; }
-.viz-line-mid { width: 46%; }
-.viz-line-short { width: 26%; }
-
-.viz-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 0.8rem 0;
-}
-
-.viz-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.viz-row .viz-line {
-  flex: 1;
-  max-width: 62%;
-}
-
-.viz-check {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 9999px;
-  background: #eaf9d0;
-  color: var(--color-accent);
-}
-
-.viz-pill {
-  flex: none;
-  width: 2.3rem;
-  height: 0.68rem;
-  border-radius: 9999px;
-  background: var(--color-accent-fill);
-  opacity: 0.55;
-}
-
-.viz-pill-muted { background: #e8e7de; }
-.viz-pill-accent { background: var(--color-accent-fill); opacity: 1; }
-
-.viz-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--color-border-light);
-}
-
-.viz-web-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.45rem;
-  padding: 0.95rem 0;
-}
-
-.viz-web-button {
-  width: 4.6rem;
-  height: 1.1rem;
-  margin-top: 0.3rem;
-  border-radius: 9999px;
-  background: var(--color-text);
-}
-
-.viz-web-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.viz-web-card {
-  height: 2.5rem;
-  border: 1px solid var(--color-border-light);
-  border-radius: 0.55rem;
-  background: linear-gradient(160deg, #ffffff, #f4f6ea);
-}
-
-.viz-flow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  width: 100%;
-  padding: 1.1rem 0;
-}
-
-.viz-flow-node {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.9rem;
-  background: var(--color-surface-elevated);
-  color: var(--color-text-muted);
-}
-
-.viz-flow-node-done {
-  border-color: rgb(201 245 59 / 0.75);
-  background: #f1ffd2;
-  color: var(--color-accent);
-}
-
-.viz-flow-arrow {
-  flex: none;
-  color: var(--color-accent);
-}
-
-.viz-flow-track {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  width: 100%;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--color-border-light);
-}
-
-.viz-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-  height: 4.8rem;
-  padding: 1rem 0 0.5rem;
-}
-
-.viz-bars i {
-  flex: 1;
-  border-radius: 0.4rem 0.4rem 0.15rem 0.15rem;
-  background: #e9e8df;
-}
-
-.viz-bars i:nth-child(1) { height: 35%; }
-.viz-bars i:nth-child(2) { height: 55%; }
-.viz-bars i:nth-child(3) { height: 42%; }
-.viz-bars i:nth-child(4) { height: 80%; background: var(--color-accent-fill); }
-.viz-bars i:nth-child(5) { height: 62%; }
-
-.viz-alert {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--color-border-light);
-}
-
-.viz-alert-dot {
-  flex: none;
-  width: 0.52rem;
-  height: 0.52rem;
-  border-radius: 9999px;
-  background: var(--color-accent-fill);
-  box-shadow: 0 0 0 4px rgb(201 245 59 / 0.28);
-}
-
-.demo-frame {
-  border-bottom: 1px solid var(--color-border);
-  background: linear-gradient(160deg, #fbfcef, #f3f4ea);
-}
-
-.demo-placeholder {
+.viz-media {
   position: relative;
-  padding: 1rem;
-}
-
-.demo-placeholder .viz-panel {
-  border-color: rgb(10 12 9 / 0.08);
-  box-shadow: none;
-}
-
-.demo-status {
-  position: absolute;
-  bottom: 2.7rem;
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid rgb(10 12 9 / 0.1);
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.9);
-  box-shadow: 0 12px 26px -18px rgb(10 12 9 / 0.5);
-  backdrop-filter: blur(10px);
-  color: var(--color-text);
-  font-size: 0.7rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-.demo-video {
-  display: block;
   width: 100%;
-  min-height: 240px;
-  background: #101820;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(160deg, #ffffff 0%, #fbfcef 100%);
+}
+
+.media-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: var(--color-surface-light);
+}
+
+.media-image {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .media-image {
+  transform: scale(1.035);
+}
+
+.photo-image {
+  object-position: center 32%;
 }
 
 .ba-mark {
@@ -686,10 +442,6 @@ p {
     --text-section: 1.8rem;
   }
 
-  .viz-stage { min-height: 150px; }
-  .viz-panel-wide .viz-stage { min-height: 180px; }
-  .viz-flow { gap: 0.25rem; }
-  .viz-flow-node { width: 2.5rem; height: 2.5rem; }
   .flow-list li { padding-bottom: 1rem; }
 }
 

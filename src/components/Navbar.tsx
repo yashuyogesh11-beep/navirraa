@@ -16,13 +16,11 @@ interface NavbarProps {
   locale: Locale;
   nav: Dictionary["nav"];
   serviceItems: { id: string; title: string }[];
-  productTitle: string;
 }
 
 const mainLinks = [
   { key: "home", path: "" },
   { key: "services", path: "/services" },
-  { key: "work", path: "/projects" },
   { key: "products", path: "/products" },
   { key: "about", path: "/about" },
   { key: "contact", path: "/contact" },
@@ -44,7 +42,7 @@ function rememberLocale(next: Locale) {
   document.cookie = `${localeCookie}=${next}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export function Navbar({ locale, nav, serviceItems, productTitle }: NavbarProps) {
+export function Navbar({ locale, nav, serviceItems }: NavbarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -151,7 +149,7 @@ export function Navbar({ locale, nav, serviceItems, productTitle }: NavbarProps)
     >
       <div className={cx(container, "flex h-[72px] items-center justify-between gap-3 py-2.5")}>
         <Link href={href("")} aria-label={nav.home} className="flex shrink-0 items-center rounded-lg">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-text p-1.5 shadow-[0_12px_24px_-16px_rgba(10,12,9,0.9)]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-bg p-1.5 ring-1 ring-border shadow-[0_12px_24px_-20px_rgba(10,12,9,0.55)]">
             <Image
               src={SITE_CONFIG.logoSrc}
               alt={SITE_CONFIG.logoAlt}
@@ -178,7 +176,7 @@ export function Navbar({ locale, nav, serviceItems, productTitle }: NavbarProps)
           {mainLinks.map((item) => {
             const active = isActive(item.path);
             const label = nav[item.key];
-            const hasMenu = item.key === "services" || item.key === "products";
+            const hasMenu = item.key === "services";
 
             if (!hasMenu) {
               return (
@@ -238,30 +236,20 @@ export function Navbar({ locale, nav, serviceItems, productTitle }: NavbarProps)
                     }}
                     className="flex items-center justify-between rounded-xl px-3 py-2.5 text-small font-semibold text-text transition-colors hover:bg-accent-tint"
                   >
-                    {item.key === "services" ? nav.servicesMenu : nav.productsMenu}
+                    {nav.servicesMenu}
                     <ArrowUpRight className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   </Link>
                   <div className="my-1 h-px bg-border-light" />
-                  {item.key === "services"
-                    ? serviceItems.map((service) => (
-                        <Link
-                          key={service.id}
-                          href={`${href("/services")}#${service.id}`}
-                          onClick={closeMenus}
-                          className="block rounded-xl px-3 py-2 text-small text-text-muted transition-colors hover:bg-surface-light hover:text-text"
-                        >
-                          {service.title}
-                        </Link>
-                      ))
-                    : (
-                        <Link
-                          href={href("/products/navira-ledger-pro")}
-                          onClick={closeMenus}
-                          className="block rounded-xl px-3 py-2 text-small text-text-muted transition-colors hover:bg-surface-light hover:text-text"
-                        >
-                          {productTitle}
-                        </Link>
-                      )}
+                  {serviceItems.map((service) => (
+                    <Link
+                      key={service.id}
+                      href={`${href("/services")}#${service.id}`}
+                      onClick={closeMenus}
+                      className="block rounded-xl px-3 py-2 text-small text-text-muted transition-colors hover:bg-surface-light hover:text-text"
+                    >
+                      {service.title}
+                    </Link>
+                  ))}
                 </div>
               </details>
             );

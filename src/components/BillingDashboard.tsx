@@ -140,7 +140,7 @@ export function BillingDashboard({
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.08em] text-text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-accent-fill" />
-            Navira Ledger Pro
+            Business software
           </span>
           <span className="text-[9px] font-medium tabular-nums text-text-subtle">FY 2025–26</span>
         </div>
@@ -153,7 +153,7 @@ export function BillingDashboard({
                 <span className="grid h-5 w-5 place-items-center rounded-md bg-text text-[10px] font-bold text-accent-fill">
                   N
                 </span>
-                <span className="font-display text-[10px] font-semibold tracking-tight text-text">Ledger</span>
+                <span className="font-display text-[10px] font-semibold tracking-tight text-text">Navira</span>
               </div>
               <nav className="flex flex-col gap-0.5">
                 {nav.map((item) => (
@@ -172,7 +172,7 @@ export function BillingDashboard({
             </div>
             <div className="rounded-lg border border-border-light bg-white p-2">
               <p className="text-[8px] font-semibold uppercase tracking-[0.08em] text-text-subtle">Plan</p>
-              <p className="mt-0.5 text-[9px] font-medium text-text">Ledger Pro</p>
+              <p className="mt-0.5 text-[9px] font-medium text-text">Business</p>
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-border-light">
                 <span className="block h-full w-[72%] rounded-full bg-accent-fill" />
               </div>

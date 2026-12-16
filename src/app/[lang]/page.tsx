@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Check, Plus } from "lucide-react";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
 import { BillingDashboard } from "@/components/BillingDashboard";
 import { Reveal, SplitText, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
-import { DemoGallery, VisualPanel } from "@/components/Visuals";
+import { MediaImage } from "@/components/Visuals";
 import { SectionHeading } from "@/components/PageHero";
+import { industryImages, serviceImages } from "@/lib/images";
 import {
   buttonLime,
   buttonPrimary,
@@ -43,13 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           )}
         >
           <div className="lg:col-span-5">
-            <Reveal y={14}>
-              <p className={eyebrow}>
-                <span className="h-1.5 w-1.5 rounded-full bg-accent-fill" aria-hidden="true" />
-                {dict.home.hero.eyebrow}
-              </p>
-            </Reveal>
-            <h1 className="mt-5 font-display text-hero text-text sm:mt-6">
+            <h1 className="font-display text-hero text-text">
               <SplitText text={dict.home.hero.title} delay={0.06} />
             </h1>
             <Reveal delay={0.26}>
@@ -139,12 +134,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-2">
             {dict.home.services.items.map((item, index) => (
               <StaggerItem key={item.title}>
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/80 hover:shadow-raised sm:flex-row">
-                  <div className="flex w-full shrink-0 items-center justify-center bg-gradient-to-br from-accent-tint/70 via-white to-surface-light p-4 sm:w-[42%] sm:border-r sm:border-border-light">
-                    <div className="w-full max-w-[230px]">
-                      <VisualPanel kind={item.visual} />
-                    </div>
-                  </div>
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/80 hover:shadow-raised">
+                  <MediaImage
+                    asset={serviceImages[item.visual].home}
+                    ratio="16 / 11"
+                    sizes="(min-width: 768px) 46vw, 92vw"
+                    className="rounded-none"
+                  />
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-display text-card text-text">{item.title}</h3>
@@ -152,20 +148,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                         0{index + 1}
                       </span>
                     </div>
-                    <dl className="mt-4 flex flex-col gap-3">
-                      <div>
-                        <dt className="text-label uppercase text-text-subtle">{dict.common.problem}</dt>
-                        <dd className="mt-1 text-small text-text-muted">{item.problem}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-label uppercase text-text-subtle">{dict.common.solution}</dt>
-                        <dd className="mt-1 text-small text-text-muted">{item.solution}</dd>
-                      </div>
-                      <div className="rounded-xl bg-accent-tint/70 px-3 py-2.5">
-                        <dt className="text-label uppercase text-accent">{dict.common.outcome}</dt>
-                        <dd className="mt-1 text-small font-medium text-text">{item.outcome}</dd>
-                      </div>
-                    </dl>
+                    <p className="mt-3 text-small leading-relaxed text-text-muted">{item.description}</p>
                   </div>
                 </article>
               </StaggerItem>
@@ -173,9 +156,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           </StaggerGroup>
         </div>
       </section>
-
-      {/* Video demonstration area. */}
-      <DemoGallery demos={dict.demos} common={dict.common} limit={3} ctaHref={href("/projects")} />
 
       {/* Why choose us. */}
       <section className={cx(section, "band-lime relative overflow-hidden border-b border-border")}>
@@ -196,44 +176,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                   <p className="mt-2 text-small leading-relaxed text-text-muted">{item.desc}</p>
                   <span className="absolute -right-6 -top-6 h-16 w-16 rounded-full bg-accent-fill/30 blur-xl" aria-hidden="true" />
                 </div>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        </div>
-      </section>
-
-      {/* Work — honest, clearly labelled examples. */}
-      <section className={cx(section, "relative border-b border-border")}>
-        <div className={container}>
-          <SectionHeading
-            eyebrow={dict.home.work.eyebrow}
-            title={dict.home.work.title}
-            description={dict.home.work.subtitle}
-            action={
-              <Link href={href("/projects")} className={buttonSecondary}>
-                {dict.home.work.cta}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            }
-          />
-          <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-3">
-            {dict.home.work.items.map((item, index) => (
-              <StaggerItem key={item.title}>
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border/80 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/70 hover:shadow-raised">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/15 bg-accent-tint px-2.5 py-1 text-label uppercase text-accent">
-                      <span className="h-1 w-1 rounded-full bg-accent-fill" />
-                      {item.status}
-                    </span>
-                    <span className="font-display text-label tabular-nums text-text-subtle">0{index + 1}</span>
-                  </div>
-                  <h3 className="mt-5 font-display text-card text-text">{item.title}</h3>
-                  <p className="mt-2 text-small leading-relaxed text-text-muted">{item.desc}</p>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-small font-semibold text-accent opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100">
-                    {dict.common.readMore}
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                </article>
               </StaggerItem>
             ))}
           </StaggerGroup>
@@ -277,14 +219,20 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             title={dict.home.industries.title}
             description={dict.home.industries.subtitle}
           />
-          <StaggerGroup className="mt-10 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-            {dict.home.industries.items.map((item) => (
+          <StaggerGroup className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {dict.home.industries.items.map((item, index) => (
               <StaggerItem key={item.title}>
-                <div className="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-4 transition-colors hover:border-border hover:bg-white">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent-fill ring-4 ring-accent-tint transition-transform group-hover:scale-125" />
-                  <div>
+                <div className="group flex h-full flex-col overflow-hidden rounded-card border border-border/80 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent-fill/70 hover:shadow-raised">
+                  <MediaImage
+                    asset={industryImages[index % industryImages.length]}
+                    ratio="16 / 10"
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+                    className="rounded-none"
+                    imageClassName="photo-image"
+                  />
+                  <div className="flex flex-1 flex-col p-5">
                     <h3 className="font-display text-body font-semibold text-text">{item.title}</h3>
-                    <p className="mt-1 text-small text-text-muted">{item.desc}</p>
+                    <p className="mt-1.5 text-small text-text-muted">{item.desc}</p>
                   </div>
                 </div>
               </StaggerItem>

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://technavira.com").replace(/\/$/, "");
-const paths = ["", "/services", "/projects", "/products", "/products/navira-ledger-pro", "/about", "/contact", "/privacy", "/terms"];
+const paths = ["", "/services", "/products", "/about", "/contact", "/privacy", "/terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

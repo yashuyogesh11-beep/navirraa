@@ -3,7 +3,7 @@ import { isLocale } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";
 import { hi } from "@/i18n/dictionaries/hi";
 
-const ALLOWED_SERVICES = new Set(["billing", "web", "app", "ai", "iot", "other"]);
+const ALLOWED_SERVICES = new Set(["billing", "web", "webapp", "mobile", "ai", "other"]);
 const ALLOWED_BUDGETS = new Set(["", "small", "medium", "large"]);
 const MAX_BODY_BYTES = 16_384;
 const RATE_LIMIT_WINDOW_MS = 60_000;
