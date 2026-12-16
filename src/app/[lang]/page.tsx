@@ -4,11 +4,10 @@ import { ArrowRight, Check, Plus } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
-import { BillingDashboard } from "@/components/BillingDashboard";
 import { Reveal, SplitText, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { MediaImage } from "@/components/Visuals";
 import { SectionHeading } from "@/components/PageHero";
-import { industryImages, serviceImages } from "@/lib/images";
+import { heroImage, industryImages, serviceImages } from "@/lib/images";
 import {
   buttonLime,
   buttonPrimary,
@@ -34,7 +33,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      {/* Hero — existing promise and actions, paired with an illustrative billing dashboard. */}
+      {/* Hero — existing promise and actions, paired with the signature product visual. */}
       <section className="hero-aurora relative overflow-hidden border-b border-border">
         <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-80" aria-hidden="true" />
         <div
@@ -67,7 +66,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
           <div className="relative lg:col-span-7 lg:pl-6">
             <Reveal delay={0.2} y={34}>
-              <BillingDashboard label={dict.common.illustrative} />
+              <MediaImage
+                asset={heroImage}
+                ratio="4 / 3"
+                sizes="(min-width: 1024px) 680px, 92vw"
+                priority
+                className="hero-visual"
+              />
             </Reveal>
             <Reveal delay={0.5}>
               <p className="mt-4 text-center text-label uppercase text-text-subtle lg:mt-12">{dict.common.illustrative}</p>
