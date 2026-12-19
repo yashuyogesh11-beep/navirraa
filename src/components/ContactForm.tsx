@@ -260,9 +260,8 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
             name="budget"
             type="number"
             inputMode="numeric"
-            min={1}
-            max={999999999}
-            step={1}
+            min={5000}
+            step={50}
             placeholder={formDict.budgetPlaceholder}
             value={form.budget}
             onChange={(e) => set("budget", e.target.value)}

@@ -270,7 +270,7 @@ export const en = {
       service: "What do you need?",
       description: "Tell us about your project",
       descriptionPlaceholder: "What are you trying to build or improve?",
-      budget: "Estimated budget in ₹ (optional)",
+      budget: "Estimated budget in ₹ (optional, min 5000, step 50)",
       budgetPlaceholder: "e.g. 25000",
       services: [
         { value: "billing", label: "Business software" },
