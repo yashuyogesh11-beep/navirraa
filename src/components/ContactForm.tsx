@@ -256,18 +256,14 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
         </label>
         <label className={label}>
           {formDict.budget}
-          <input
-            name="budget"
-            type="number"
-            inputMode="numeric"
-            min={5000}
-            step={50}
-            placeholder={formDict.budgetPlaceholder}
-            value={form.budget}
-            onChange={(e) => set("budget", e.target.value)}
-            aria-invalid={Boolean(errors.budget)}
-            className={input}
-          />
+          <select name="budget" value={form.budget} onChange={(e) => set("budget", e.target.value)} className={input}>
+            <option value="" disabled>{formDict.budgetPlaceholder}</option>
+            <option value="5000-10000">5000 - 10000</option>
+            <option value="10000-15000">10000 - 15000</option>
+            <option value="15000-20000">15000 - 20000</option>
+            <option value="20000-50000">20000 - 50000</option>
+            <option value="50000+">50000+</option>
+          </select>
           {errorFor("budget")}
         </label>
       </div>
