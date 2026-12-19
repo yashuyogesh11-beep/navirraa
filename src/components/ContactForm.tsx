@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2, MessageSquare } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { appendBudgetNote, isValidBudgetAmount } from "@/lib/enquiries";
 import { buildEnquiryWhatsAppUrl } from "@/lib/enquiry-whatsapp";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { buttonLime, buttonPrimary, cx, input, label } from "@/lib/ui";
@@ -56,12 +57,18 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
     const email = form.email.trim();
     const whatsapp = form.whatsapp.trim();
     const description = form.description.trim();
+    const budget = form.budget.trim();
 
     if (name.length < 2 || name.length > 100) next.name = formDict.validation.name;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) next.email = formDict.validation.email;
     if (whatsapp && !/^\+?[0-9][0-9\s-]{6,20}$/.test(whatsapp)) next.whatsapp = formDict.validation.whatsapp;
     if (form.company.trim().length > 150) next.company = formDict.validation.company;
-    if (description.length < 10 || description.length > 4000) next.description = formDict.validation.description;
+    if (budget && !isValidBudgetAmount(budget)) next.budget = formDict.validation.budget;
+    if (description.length < 10 || description.length > 4000) {
+      next.description = formDict.validation.description;
+    } else if (budget && isValidBudgetAmount(budget) && appendBudgetNote(description, budget).length > 4000) {
+      next.description = formDict.validation.description;
+    }
     return next;
   }
 
@@ -94,7 +101,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
       return;
     }
 
-    const submitted = { ...form };
+    const submitted = { ...form, budget: form.budget.trim() };
     submittingRef.current = true;
     setStatus("submitting");
     setFeedback("");
@@ -249,13 +256,20 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
         </label>
         <label className={label}>
           {formDict.budget}
-          <select name="budget" value={form.budget} onChange={(e) => set("budget", e.target.value)} className={input}>
-            {formDict.budgets.map((budget) => (
-              <option key={budget.value} value={budget.value}>
-                {budget.label}
-              </option>
-            ))}
-          </select>
+          <input
+            name="budget"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={999999999}
+            step={1}
+            placeholder={formDict.budgetPlaceholder}
+            value={form.budget}
+            onChange={(e) => set("budget", e.target.value)}
+            aria-invalid={Boolean(errors.budget)}
+            className={input}
+          />
+          {errorFor("budget")}
         </label>
       </div>
 

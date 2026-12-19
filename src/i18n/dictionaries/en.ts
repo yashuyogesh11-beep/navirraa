@@ -270,13 +270,8 @@ export const en = {
       service: "What do you need?",
       description: "Tell us about your project",
       descriptionPlaceholder: "What are you trying to build or improve?",
-      budget: "Estimated budget (optional)",
-      budgets: [
-        { value: "", label: "Prefer to discuss" },
-        { value: "small", label: "Small project" },
-        { value: "medium", label: "Medium project" },
-        { value: "large", label: "Larger project" },
-      ],
+      budget: "Estimated budget in ₹ (optional)",
+      budgetPlaceholder: "e.g. 25000",
       services: [
         { value: "billing", label: "Business software" },
         { value: "web", label: "Website" },
@@ -310,7 +305,7 @@ export const en = {
         whatsapp: "Enter a valid WhatsApp number with country code.",
         company: "Keep the company or institution name under 150 characters.",
         service: "Select a valid option.",
-        budget: "Select a valid budget option.",
+        budget: "Enter the budget as a number, like 25000.",
         description: "Add at least 10 characters about your project.",
         generic: "Please fix the highlighted fields before submitting.",
         network: "Could not reach the server. Check your connection and try again, or contact us by email or WhatsApp.",
@@ -346,7 +341,7 @@ export const en = {
       {
         title: "Information you share",
         paragraphs: [
-          "When you submit the enquiry form, you may share your name, email address, optional WhatsApp number and company name, the service you are interested in, an optional budget range and a description of your project.",
+          "When you submit the enquiry form, you may share your name, email address, optional WhatsApp number and company name, the service you are interested in, an optional budget amount and a description of your project.",
           "We use this information only to understand your requirement, reply to your enquiry and prepare a quotation if you ask for one. We do not sell it or use it for unrelated marketing.",
         ],
       },

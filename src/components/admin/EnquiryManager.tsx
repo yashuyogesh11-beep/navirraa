@@ -21,10 +21,11 @@ import {
   ENQUIRY_STATUSES,
   STATUS_BADGE_STYLES,
   STATUS_DOT_STYLES,
-  budgetLabel,
+  budgetDisplay,
   formatEnquiryDate,
   formatReferenceId,
   serviceLabel,
+  splitBudgetNote,
   whatsappUrl,
   type Enquiry,
   type EnquiryStatus,
@@ -270,7 +271,7 @@ export function EnquiryManager({
                     )}
                   </td>
                   <td className="px-4 py-4 align-top text-[#c7d0bd]">{serviceLabel(enquiry.service)}</td>
-                  <td className="px-4 py-4 align-top whitespace-nowrap text-[#c7d0bd]">{budgetLabel(enquiry.budget)}</td>
+                  <td className="px-4 py-4 align-top whitespace-nowrap text-[#c7d0bd]">{budgetDisplay(enquiry.budget, enquiry.description)}</td>
                   <td className="px-4 py-4 align-top text-xs whitespace-nowrap text-[#a7b19d]">
                     {formatEnquiryDate(enquiry.created_at)}
                   </td>
@@ -346,7 +347,7 @@ export function EnquiryManager({
               </div>
               <div className="flex items-start gap-2">
                 <dt className="w-20 shrink-0 text-[#798473]">Budget</dt>
-                <dd className="min-w-0 text-[#c7d0bd]">{budgetLabel(enquiry.budget)}</dd>
+                <dd className="min-w-0 text-[#c7d0bd]">{budgetDisplay(enquiry.budget, enquiry.description)}</dd>
               </div>
               <div className="flex items-start gap-2">
                 <dt className="w-20 shrink-0 text-[#798473]">Submitted</dt>
@@ -354,7 +355,7 @@ export function EnquiryManager({
               </div>
             </dl>
 
-            <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#8f9a85]">{enquiry.description}</p>
+            <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[#8f9a85]">{splitBudgetNote(enquiry.description).description}</p>
 
             <div className="mt-4 flex items-center gap-2 border-t border-white/[0.06] pt-3">
               <button
@@ -442,7 +443,7 @@ export function EnquiryManager({
                   {selected.company || <span className="text-[#798473]">Not provided</span>}
                 </DetailItem>
                 <DetailItem label="Required service">{serviceLabel(selected.service)}</DetailItem>
-                <DetailItem label="Estimated budget">{budgetLabel(selected.budget)}</DetailItem>
+                <DetailItem label="Estimated budget">{budgetDisplay(selected.budget, selected.description)}</DetailItem>
                 <DetailItem label="Submission date & time">{formatEnquiryDate(selected.created_at)}</DetailItem>
                 <DetailItem label="Current status">
                   <StatusBadge status={selected.status} />
@@ -456,7 +457,7 @@ export function EnquiryManager({
                   Project description
                 </p>
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#e4eadf]">
-                  {selected.description}
+                  {splitBudgetNote(selected.description).description}
                 </p>
               </div>
 

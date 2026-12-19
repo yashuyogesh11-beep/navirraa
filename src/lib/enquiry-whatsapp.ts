@@ -1,4 +1,4 @@
-import { BUDGET_LABELS, SERVICE_LABELS, type EnquiryBudget, type EnquiryService } from "@/lib/enquiries";
+import { BUDGET_LABELS, SERVICE_LABELS, formatBudgetAmount, isValidBudgetAmount, type EnquiryBudget, type EnquiryService } from "@/lib/enquiries";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export interface EnquiryWhatsAppDetails {
@@ -17,6 +17,7 @@ function serviceText(value: string): string {
 }
 
 function budgetText(value: string): string {
+  if (isValidBudgetAmount(value)) return formatBudgetAmount(value);
   return value in BUDGET_LABELS ? BUDGET_LABELS[value as EnquiryBudget] : value;
 }
 

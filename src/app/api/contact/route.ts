@@ -4,14 +4,15 @@ import { isLocale } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";
 import { hi } from "@/i18n/dictionaries/hi";
 import {
-  ENQUIRY_BUDGETS,
   ENQUIRY_SERVICES,
   ENQUIRY_SUCCESS_MESSAGE,
+  appendBudgetNote,
+  budgetForStorage,
+  isValidBudgetAmount,
 } from "@/lib/enquiries";
 import { createSupabaseAnonClient } from "@/lib/supabase/public";
 
 const ALLOWED_SERVICES = new Set<string>(ENQUIRY_SERVICES);
-const ALLOWED_BUDGETS = new Set<string>(ENQUIRY_BUDGETS);
 const MAX_BODY_BYTES = 16_384;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -132,8 +133,12 @@ export async function POST(request: NextRequest) {
     if (whatsapp && !PHONE_REGEX.test(whatsapp)) fieldErrors.whatsapp = messages.whatsapp;
     if (company.length > 150) fieldErrors.company = messages.company;
     if (!ALLOWED_SERVICES.has(service)) fieldErrors.service = messages.service;
-    if (!ALLOWED_BUDGETS.has(budget)) fieldErrors.budget = messages.budget;
+    if (budget && !isValidBudgetAmount(budget)) fieldErrors.budget = messages.budget;
     if (description.length < 10 || description.length > 4000) fieldErrors.description = messages.description;
+    const descriptionToStore = !fieldErrors.budget ? appendBudgetNote(description, budget) : description;
+    if (!fieldErrors.description && descriptionToStore.length > 4000) {
+      fieldErrors.description = messages.description;
+    }
 
     if (Object.keys(fieldErrors).length > 0) {
       return NextResponse.json(
@@ -181,8 +186,8 @@ export async function POST(request: NextRequest) {
       whatsapp: whatsapp || null,
       company: company || null,
       service,
-      budget,
-      description,
+      budget: budgetForStorage(budget),
+      description: descriptionToStore,
       locale: lang,
     });
 

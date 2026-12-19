@@ -97,6 +97,48 @@ export function budgetLabel(value: string): string {
     : value || "Prefer to discuss";
 }
 
+const BUDGET_AMOUNT_REGEX = /^[1-9]\d{0,8}$/;
+const BUDGET_NOTE_PREFIX = "\n\nEstimated budget: ₹";
+
+/** Numeric budget entered by visitors (optional, 1–9 digits, no leading zero). */
+export function isValidBudgetAmount(value: string): boolean {
+  return BUDGET_AMOUNT_REGEX.test(value);
+}
+
+/**
+ * The database budget column only accepts the legacy category values, so the
+ * exact amount is also preserved as a short note at the end of the description.
+ */
+export function appendBudgetNote(description: string, budgetAmount: string): string {
+  return budgetAmount ? `${description}${BUDGET_NOTE_PREFIX}${budgetAmount}` : description;
+}
+
+export function splitBudgetNote(description: string): { description: string; budgetAmount: string } {
+  const markerIndex = description.lastIndexOf(BUDGET_NOTE_PREFIX);
+  if (markerIndex === -1) return { description, budgetAmount: "" };
+  const budgetAmount = description.slice(markerIndex + BUDGET_NOTE_PREFIX.length).trim();
+  if (!BUDGET_AMOUNT_REGEX.test(budgetAmount)) return { description, budgetAmount: "" };
+  return { description: description.slice(0, markerIndex).trimEnd(), budgetAmount };
+}
+
+export function formatBudgetAmount(amount: string): string {
+  return `₹${new Intl.NumberFormat("en-IN").format(Number(amount))}`;
+}
+
+export function budgetForStorage(budgetAmount: string): string {
+  if (!budgetAmount) return "";
+  const amount = Number(budgetAmount);
+  if (amount < 25000) return "small";
+  if (amount < 100000) return "medium";
+  return "large";
+}
+
+export function budgetDisplay(budget: string, description = ""): string {
+  const savedAmount = splitBudgetNote(description).budgetAmount;
+  if (savedAmount) return formatBudgetAmount(savedAmount);
+  return budgetLabel(budget);
+}
+
 export const STATUS_BADGE_STYLES: Record<EnquiryStatus, string> = {
   New: "border-[#c9f53b]/30 bg-[#c9f53b]/10 text-[#d8fa6a]",
   Contacted: "border-sky-400/30 bg-sky-400/10 text-sky-300",
