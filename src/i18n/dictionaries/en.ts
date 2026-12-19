@@ -271,7 +271,7 @@ export const en = {
       description: "Tell us about your project",
       descriptionPlaceholder: "What are you trying to build or improve?",
       budget: "Estimated budget (optional)",
-      budgetPlaceholder: "Select budget range",
+      budgetPlaceholder: "e.g. 25000",
       services: [
         { value: "billing", label: "Business software" },
         { value: "web", label: "Website" },

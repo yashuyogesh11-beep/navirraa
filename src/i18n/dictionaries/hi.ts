@@ -273,7 +273,7 @@ export const hi: Dictionary = {
       description: "अपने project के बारे में बताइए",
       descriptionPlaceholder: "आप क्या बनाना या बेहतर करना चाहते हैं?",
       budget: "Estimated budget (optional)",
-      budgetPlaceholder: "Budget range select करें",
+      budgetPlaceholder: "जैसे 25000",
       services: [
         { value: "billing", label: "Business Software" },
         { value: "web", label: "Website" },
