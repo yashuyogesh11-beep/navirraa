@@ -272,7 +272,7 @@ export const hi: Dictionary = {
       service: "आपको क्या चाहिए?",
       description: "अपने project के बारे में बताइए",
       descriptionPlaceholder: "आप क्या बनाना या बेहतर करना चाहते हैं?",
-      budget: "Estimated budget ₹ में (optional, mínimo 5000, paso 50)",
+      budget: "Estimated budget (optional)",
       budgetPlaceholder: "ej. 25000",
       services: [
         { value: "billing", label: "Business Software" },
