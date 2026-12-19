@@ -23,6 +23,7 @@ import {
   STATUS_DOT_STYLES,
   budgetLabel,
   formatEnquiryDate,
+  formatReferenceId,
   serviceLabel,
   whatsappUrl,
   type Enquiry,
@@ -244,7 +245,7 @@ export function EnquiryManager({
                     >
                       {enquiry.full_name}
                     </button>
-                    <p className="mt-0.5 text-xs text-[#798473]">{enquiry.company || enquiry.reference_id}</p>
+                    <p className="mt-0.5 text-xs text-[#798473]">{enquiry.company || formatReferenceId(enquiry.reference_id)}</p>
                   </td>
                   <td className="px-4 py-4 align-top">
                     <a
@@ -312,7 +313,7 @@ export function EnquiryManager({
               <div className="min-w-0">
                 <p className="truncate font-medium text-[#f4f6ee]">{enquiry.full_name}</p>
                 <p className="mt-0.5 text-xs text-[#798473]">
-                  {enquiry.company || enquiry.reference_id}
+                  {enquiry.company || formatReferenceId(enquiry.reference_id)}
                 </p>
               </div>
               <StatusBadge status={enquiry.status} />
@@ -396,7 +397,7 @@ export function EnquiryManager({
             <div className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-4 sm:px-6">
               <div className="min-w-0">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#c9f53b]">
-                  Enquiry details · {selected.reference_id}
+                  Enquiry details · {formatReferenceId(selected.reference_id)}
                 </p>
                 <h2 id="enquiry-details-title" className="mt-1 truncate font-display text-xl font-semibold text-[#f4f6ee]">
                   {selected.full_name}
@@ -541,7 +542,7 @@ export function EnquiryManager({
             <p id="delete-enquiry-description" className="mt-2 text-sm leading-relaxed text-[#9aa392]">
               You are about to permanently delete the enquiry from{" "}
               <span className="font-medium text-[#e4eadf]">{confirmTarget.full_name}</span>{" "}
-              <span className="text-[#798473]">({confirmTarget.reference_id})</span>. This action cannot be undone.
+              <span className="text-[#798473]">({formatReferenceId(confirmTarget.reference_id)})</span>. This action cannot be undone.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button

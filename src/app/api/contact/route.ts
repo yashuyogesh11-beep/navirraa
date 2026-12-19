@@ -170,12 +170,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const referenceId = `TN-${Date.now().toString(36).toUpperCase()}-${randomBytes(3)
-      .toString("hex")
-      .toUpperCase()}`;
+    // Users see a short code without any prefix; the internal "TN-" prefix is
+    // kept only in storage to satisfy the existing database reference constraint.
+    const referenceId = randomBytes(4).toString("hex").toUpperCase();
 
     const { error: insertError } = await supabase.from("enquiries").insert({
-      reference_id: referenceId,
+      reference_id: `TN-${referenceId}`,
       full_name: name,
       email,
       whatsapp: whatsapp || null,

@@ -17,6 +17,7 @@ import {
   STATUS_BADGE_STYLES,
   STATUS_DOT_STYLES,
   formatEnquiryDate,
+  formatReferenceId,
   serviceLabel,
   type Enquiry,
   type EnquiryStatus,
@@ -224,7 +225,7 @@ export default async function AdminOverviewPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-medium text-[#f4f6ee]">{enquiry.full_name}</p>
-                      <span className="text-[11px] text-[#6f7967]">{enquiry.reference_id}</span>
+                      <span className="text-[11px] text-[#6f7967]">{formatReferenceId(enquiry.reference_id)}</span>
                     </div>
                     <p className="mt-1 truncate text-xs text-[#9aa392]">
                       {enquiry.email} · {serviceLabel(enquiry.service)}

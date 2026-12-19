@@ -42,7 +42,7 @@ No paid email service, SMTP, Resend or third-party CRM is used. Every enquiry is
 | `budget` | `""` (prefer to discuss), `small`, `medium`, `large` |
 | `description` | Required, 10–4000 characters |
 | `status` | Default `New`; one of `New`, `Contacted`, `In Progress`, `Completed`, `Rejected` |
-| `reference_id` | Human-readable reference such as `TN-XXXXXX-XXXXXX` |
+| `reference_id` | Internal reference `TN-XXXXXXXX` (shown to users/admin without the `TN-` prefix) |
 | `locale` | Form language (`en` or `hi`) |
 | `created_at`, `updated_at` | Submission and last-update timestamps (trigger-maintained) |
 

@@ -44,6 +44,11 @@ export const ENQUIRY_SUCCESS_MESSAGE =
 
 export const ENQUIRIES_PAGE_SIZE = 8;
 
+/** User-facing reference code without the internal storage prefix. */
+export function formatReferenceId(referenceId: string): string {
+  return referenceId.replace(/^TN-/i, "");
+}
+
 export interface Enquiry {
   id: string;
   reference_id: string;
