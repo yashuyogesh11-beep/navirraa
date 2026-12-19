@@ -27,7 +27,6 @@ export const en = {
     requestQuote: "Request a Quote",
     whatsapp: "Chat on WhatsApp",
     illustrative: "Illustrative interface",
-    illustrativeDisclaimer: "* Illustrative interface — not an actual product",
   },
   home: {
     hero: {

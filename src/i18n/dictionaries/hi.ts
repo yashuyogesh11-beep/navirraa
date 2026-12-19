@@ -29,7 +29,6 @@ export const hi: Dictionary = {
     requestQuote: "Quote माँगें",
     whatsapp: "WhatsApp पर बात करें",
     illustrative: "Sample interface",
-    illustrativeDisclaimer: "* Illustrative interface — not an actual product",
   },
   home: {
     hero: {

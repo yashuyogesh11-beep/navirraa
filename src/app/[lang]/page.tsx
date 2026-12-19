@@ -74,11 +74,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 className="hero-visual"
               />
             </Reveal>
-            <Reveal delay={0.5}>
-              <p className="mt-3 text-center text-[10px] font-normal leading-snug tracking-normal normal-case text-text-subtle/50 lg:mt-4">
-                {dict.common.illustrativeDisclaimer}
-              </p>
-            </Reveal>
           </div>
         </div>
 
