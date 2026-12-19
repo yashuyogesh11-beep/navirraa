@@ -7,10 +7,8 @@ import {
   ENQUIRY_SERVICES,
   ENQUIRY_SUCCESS_MESSAGE,
   appendBudgetNote,
-  budgetForStorage,
   isValidBudgetAmount,
 } from "@/lib/enquiries";
-import { createSupabaseAnonClient } from "@/lib/supabase/public";
 
 const ALLOWED_SERVICES = new Set<string>(ENQUIRY_SERVICES);
 const MAX_BODY_BYTES = 16_384;
@@ -165,54 +163,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createSupabaseAnonClient();
-    if (!supabase) {
-      // Storage is not configured, so never claim the enquiry was received.
-      console.error("[Tech Navira enquiry] Supabase environment variables are not configured; enquiry was not stored.");
-      return NextResponse.json(
-        { ok: false, error: formMessages.unavailable },
-        { status: 503 }
-      );
-    }
-
-    // Users see a short code without any prefix; the internal "TN-" prefix is
-    // kept only in storage to satisfy the existing database reference constraint.
+    // Users see a short reference code for their WhatsApp enquiry.
     const referenceId = randomBytes(4).toString("hex").toUpperCase();
 
-    const { error: insertError } = await supabase.from("enquiries").insert({
-      reference_id: `TN-${referenceId}`,
-      full_name: name,
-      email,
-      whatsapp: whatsapp || null,
-      company: company || null,
-      service,
-      budget: budgetForStorage(budget),
-      description: descriptionToStore,
-      locale: lang,
-    });
-
-    if (insertError) {
-      console.error("[Tech Navira enquiry] Failed to store enquiry in Supabase", {
-        code: insertError.code,
-        message: insertError.message,
-        referenceId,
-      });
-
-      if (insertError.code === "P0001") {
-        return NextResponse.json(
-          { ok: false, error: formMessages.rateLimited },
-          { status: 429 }
-        );
-      }
-
-      return NextResponse.json(
-        { ok: false, error: formMessages.deliveryError },
-        { status: 502 }
-      );
-    }
-
-    // Success is only returned after Supabase confirms the row was inserted.
-    // created_at is set by the database default to the submission timestamp.
     pruneRecentSubmissions(now);
     recentSubmissions.set(fingerprint, {
       referenceId,

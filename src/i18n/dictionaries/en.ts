@@ -348,7 +348,7 @@ export const en = {
       {
         title: "How it is stored",
         paragraphs: [
-          "Enquiries submitted through the form are stored securely in our Supabase database and can only be viewed or managed by authorized Tech Navira administrators. The website is hosted on Vercel, and standard server logs such as IP address, request details and browser information may be kept briefly for security and abuse prevention.",
+          "Enquiries submitted through the form are delivered directly to Tech Navira via WhatsApp. The website is hosted on Cloudflare, and standard server logs such as IP address, request details and browser information may be kept briefly for security and abuse prevention.",
         ],
       },
       {

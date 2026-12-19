@@ -135,7 +135,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
         return;
       }
 
-      // The enquiry is safely stored in Supabase before we open WhatsApp.
+      // Validation succeeded; open WhatsApp with the prepared enquiry message.
       const reference = data.referenceId || "";
       const nextWhatsAppLink = buildEnquiryWhatsAppUrl({
         referenceId: reference,

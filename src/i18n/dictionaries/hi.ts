@@ -350,7 +350,7 @@ export const hi: Dictionary = {
       {
         title: "जानकारी कहाँ जाती है",
         paragraphs: [
-          "Form से भेजी गई enquiries हमारे Supabase database में सुरक्षित रखी जाती हैं और उन्हें सिर्फ authorized Tech Navira administrators ही देख या manage कर सकते हैं। Website Vercel पर host है; security और spam रोकने के लिए server logs (जैसे IP address और request details) कुछ समय के लिए रखे जा सकते हैं।",
+          "Form से भेजी गई enquiries सीधे WhatsApp के ज़रिए Tech Navira तक पहुँचती हैं। Website Cloudflare पर host है; security और spam रोकने के लिए server logs (जैसे IP address और request details) कुछ समय के लिए रखे जा सकते हैं।",
         ],
       },
       {
