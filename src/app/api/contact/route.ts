@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";
@@ -15,8 +15,17 @@ const ALLOWED_BUDGETS = new Set<string>(ENQUIRY_BUDGETS);
 const MAX_BODY_BYTES = 16_384;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const DUPLICATE_WINDOW_MS = 2 * 60_000;
 
 const ipRequestLog = new Map<string, number[]>();
+const recentSubmissions = new Map<string, { referenceId: string; expiresAt: number }>();
+
+function pruneRecentSubmissions(now: number) {
+  if (recentSubmissions.size <= 500) return;
+  for (const [key, entry] of recentSubmissions) {
+    if (entry.expiresAt <= now) recentSubmissions.delete(key);
+  }
+}
 
 function getClientIp(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -133,6 +142,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Identical resubmissions within a short window reuse the saved enquiry
+    // instead of inserting a duplicate row. The client also locks the button.
+    const fingerprint = createHash("sha256")
+      .update([email, name.toLowerCase(), whatsapp, company, service, budget, description, lang].join("\u0000"))
+      .digest("hex");
+    const now = Date.now();
+    const recent = recentSubmissions.get(fingerprint);
+    if (recent && recent.expiresAt > now) {
+      return NextResponse.json(
+        {
+          ok: true,
+          referenceId: recent.referenceId,
+          message: ENQUIRY_SUCCESS_MESSAGE,
+        },
+        { status: 200 }
+      );
+    }
+
     const supabase = createSupabaseAnonClient();
     if (!supabase) {
       // Storage is not configured, so never claim the enquiry was received.
@@ -180,6 +207,13 @@ export async function POST(request: NextRequest) {
     }
 
     // Success is only returned after Supabase confirms the row was inserted.
+    // created_at is set by the database default to the submission timestamp.
+    pruneRecentSubmissions(now);
+    recentSubmissions.set(fingerprint, {
+      referenceId,
+      expiresAt: now + DUPLICATE_WINDOW_MS,
+    });
+
     return NextResponse.json(
       {
         ok: true,

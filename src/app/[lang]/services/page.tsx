@@ -6,6 +6,7 @@ import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
 import { BeforeAfter, VisualPanel } from "@/components/Visuals";
 import { PageHero, SectionHeading } from "@/components/PageHero";
+import { QuoteLink } from "@/components/QuoteLink";
 import { Reveal, SectionReveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { buttonLime, buttonPrimary, container, cx, section } from "@/lib/ui";
 
@@ -139,10 +140,10 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
                 </StaggerItem>
               ))}
               <StaggerItem>
-                <Link href={href("/contact")} className={cx(buttonLime, "mt-2 w-full sm:w-auto")}>
+                <QuoteLink locale={lang} className={cx(buttonLime, "mt-2 w-full sm:w-auto")}>
                   {page.quote.cta}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                </QuoteLink>
                 </StaggerItem>
               </StaggerGroup>
             </div>

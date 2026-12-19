@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import {
+  AnimatePresence,
   MotionConfig,
   motion,
   useReducedMotion,
@@ -16,6 +17,10 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
 
 const subscribe = () => () => {};
 
+// Remembers whether the page transition has mounted on the client so a locale
+// change (which remounts the layout) still receives the gradient wash.
+let hasMountedPageTransitionOnClient = false;
+
 /**
  * A short fade-and-lift between routes, including language switches (which
  * change the locale segment of the path). The first paint is deliberately not
@@ -25,6 +30,11 @@ const subscribe = () => () => {};
  */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [isFirstMount] = React.useState(() => {
+    if (typeof window === "undefined") return true;
+    return !hasMountedPageTransitionOnClient;
+  });
+  const [initialPathname] = React.useState(pathname);
   const hydrated = React.useSyncExternalStore(
     subscribe,
     () => true,
@@ -32,16 +42,35 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   );
   const reduceMotion = useReducedMotion();
   const shouldAnimate = hydrated && !reduceMotion;
+  const hasNavigated = !isFirstMount || pathname !== initialPathname;
+
+  React.useEffect(() => {
+    hasMountedPageTransitionOnClient = true;
+  }, []);
 
   return (
-    <motion.div
-      key={pathname}
-      initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
+    <>
+      {shouldAnimate && hasNavigated && (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={pathname}
+            aria-hidden="true"
+            className="page-wash pointer-events-none fixed inset-0 z-40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 1, 0] }}
+            transition={{ duration: 0.64, times: [0, 0.4, 1], ease: "easeInOut" }}
+          />
+        </AnimatePresence>
+      )}
+      <motion.div
+        key={pathname}
+        initial={shouldAnimate ? { opacity: 0, y: 10 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.div>
+    </>
   );
 }
 
@@ -160,24 +189,23 @@ export function SplitText({
   return (
     <span className={className}>
       {words.map((word, index) => (
-        <span
-          key={`${word}-${index}`}
-          className="inline-block overflow-hidden pb-[0.08em] align-bottom"
-        >
-          <motion.span
-            className="inline-block"
-            initial={{ y: "115%", opacity: 0 }}
-            animate={{ y: "0%", opacity: 1 }}
-            transition={{
-              duration: 0.85,
-              delay: delay + index * 0.045,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            {word}
-            {index < words.length - 1 ? "\u00A0" : ""}
-          </motion.span>
-        </span>
+        <React.Fragment key={`${word}-${index}`}>
+          <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            <motion.span
+              className="inline-block"
+              initial={{ y: "115%", opacity: 0 }}
+              animate={{ y: "0%", opacity: 1 }}
+              transition={{
+                duration: 0.85,
+                delay: delay + index * 0.045,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              {word}
+            </motion.span>
+          </span>
+          {index < words.length - 1 ? " " : ""}
+        </React.Fragment>
       ))}
     </span>
   );
@@ -224,7 +252,7 @@ export function ScrollProgress() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-accent-fill"
+      className="absolute inset-x-4 bottom-0 h-[2px] origin-left rounded-full bg-accent-fill"
     />
   );
 }

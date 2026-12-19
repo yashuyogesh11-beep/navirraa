@@ -1,3 +1,8 @@
+import { notFound } from "next/navigation";
+
+// Terms & Conditions page is temporarily disabled — the content needs correction and is not needed right now.
+// The original implementation is preserved below. Restore it and remove the notFound() stub when ready.
+/*
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
@@ -60,4 +65,9 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
       </SectionReveal>
     </>
   );
+}
+*/
+
+export default function TermsPage() {
+  notFound();
 }

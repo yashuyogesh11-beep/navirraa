@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
+import { EnquiryHashScroll } from "@/components/EnquiryHashScroll";
 import { PageHero } from "@/components/PageHero";
+import { QuoteLink } from "@/components/QuoteLink";
 import { Reveal, SectionReveal } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
@@ -30,9 +32,10 @@ export default async function ContactPage({
   return (
     <>
       <PageHero eyebrow={dict.nav.contact} title={page.heroTitle} description={page.heroDesc} />
+      <EnquiryHashScroll />
 
       <SectionReveal>
-        <section className={section}>
+        <section className={cx(section, "pb-6 sm:pb-8 lg:pb-10")}>
           <div className={cx(container, "grid gap-8 lg:grid-cols-12 lg:gap-10")}>
           <div className="flex flex-col gap-6 lg:col-span-5">
             <Reveal>
@@ -74,13 +77,13 @@ export default async function ContactPage({
               <div className="relative overflow-hidden rounded-card border border-accent/20 bg-gradient-to-br from-accent-tint via-white to-white p-6 shadow-card sm:p-7">
                 <h3 className="font-display text-card text-text">{page.quote.title}</h3>
                 <p className="mt-3 text-small leading-relaxed text-text-muted">{page.quote.desc}</p>
-                <a
-                  href={`/${lang}/contact?quote=1#enquiry`}
+                <QuoteLink
+                  locale={lang}
                   className="group mt-5 inline-flex items-center gap-1.5 text-small font-semibold text-accent transition-colors hover:text-accent-dark"
                 >
                   {page.quote.cta}
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-                </a>
+                </QuoteLink>
                 <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent-fill/25 blur-2xl" aria-hidden="true" />
               </div>
             </Reveal>

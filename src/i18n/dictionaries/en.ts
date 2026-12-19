@@ -287,7 +287,12 @@ export const en = {
         { value: "other", label: "Something else" },
       ],
       submit: "Send enquiry",
-      submitting: "Sending...",
+      submitting: "Preparing Your Enquiry...",
+      whatsappOpened:
+        "WhatsApp has opened in a new tab with your enquiry details. Press Send there to deliver your message.",
+      whatsappBlocked:
+        "Your enquiry is saved, but WhatsApp did not open automatically. Tap the button below to open it, then press Send.",
+      openWhatsapp: "Open WhatsApp",
       successTitle: "Enquiry received",
       successBody:
         "Thank you for contacting Tech Navira. Your enquiry has been received successfully. Our team will review your requirements and get back to you soon.",
@@ -321,7 +326,7 @@ export const en = {
     },
   },
   footer: {
-    intro: "A new technology company building practical tools for businesses, startups and institutions.",
+    intro: "A technology company building practical tools for businesses, startups and institutions.",
     servicesTitle: "Services",
     navTitle: "Navigate",
     contactTitle: "Contact",

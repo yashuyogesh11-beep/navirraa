@@ -289,7 +289,12 @@ export const hi: Dictionary = {
         { value: "other", label: "कुछ और" },
       ],
       submit: "Enquiry भेजें",
-      submitting: "भेज रहे हैं...",
+      submitting: "आपकी Enquiry तैयार हो रही है...",
+      whatsappOpened:
+        "WhatsApp नए tab में खुल गया है और आपकी enquiry details भरी हैं। Message भेजने के लिए वहाँ Send दबाएँ।",
+      whatsappBlocked:
+        "आपकी enquiry save हो गई है, लेकिन WhatsApp अपने आप नहीं खुला। नीचे button दबाकर उसे खोलें और Send दबाएँ।",
+      openWhatsapp: "WhatsApp खोलें",
       successTitle: "Enquiry मिल गई",
       successBody:
         "Thank you for contacting Tech Navira. Your enquiry has been received successfully. Our team will review your requirements and get back to you soon.",

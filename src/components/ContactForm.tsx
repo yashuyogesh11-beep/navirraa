@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2, MessageSquare } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { buildEnquiryWhatsAppUrl } from "@/lib/enquiry-whatsapp";
 import { SITE_CONFIG } from "@/lib/site-config";
-import { buttonPrimary, cx, input, label } from "@/lib/ui";
+import { buttonLime, buttonPrimary, cx, input, label } from "@/lib/ui";
 
 interface ContactFormProps {
   locale: Locale;
@@ -42,6 +43,9 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [referenceId, setReferenceId] = useState("");
+  const [whatsappLink, setWhatsappLink] = useState("");
+  const [whatsappOpened, setWhatsappOpened] = useState(false);
+  const submittingRef = useRef(false);
 
   const set = (key: keyof FormState, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
@@ -61,25 +65,47 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
     return next;
   }
 
+  function openWhatsApp(url: string): boolean {
+    try {
+      const popup = window.open(url, "_blank");
+      if (!popup) return false;
+      try {
+        popup.opener = null;
+      } catch {
+        // Some browsers disallow writing opener; the opened tab is still usable.
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "submitting") return;
+    if (submittingRef.current || status === "submitting") return;
 
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setStatus("error");
       setFeedback(formDict.validation.generic);
+      setWhatsappLink("");
+      setWhatsappOpened(false);
       return;
     }
 
+    const submitted = { ...form };
+    submittingRef.current = true;
     setStatus("submitting");
     setFeedback("");
+    setWhatsappLink("");
+    setWhatsappOpened(false);
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, quote, lang: locale }),
+        body: JSON.stringify({ ...submitted, quote, lang: locale }),
       });
       let data: {
         ok?: boolean;
@@ -101,14 +127,31 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
         return;
       }
 
+      // The enquiry is safely stored in Supabase before we open WhatsApp.
+      const reference = data.referenceId || "";
+      const nextWhatsAppLink = buildEnquiryWhatsAppUrl({
+        referenceId: reference,
+        name: submitted.name,
+        email: submitted.email,
+        whatsapp: submitted.whatsapp,
+        company: submitted.company,
+        service: submitted.service,
+        budget: submitted.budget,
+        description: submitted.description,
+      });
+
       setStatus("success");
-      setReferenceId(data.referenceId || "");
+      setReferenceId(reference);
       setFeedback(data.message || formDict.successBody);
       setForm(emptyForm);
       setErrors({});
+      setWhatsappLink(nextWhatsAppLink);
+      setWhatsappOpened(openWhatsApp(nextWhatsAppLink));
     } catch {
       setStatus("error");
       setFeedback(formDict.validation.network);
+    } finally {
+      submittingRef.current = false;
     }
   }
 
@@ -116,7 +159,12 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
     errors[key] ? <span className="text-small text-error">{errors[key]}</span> : null;
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-6 rounded-card border border-border/80 bg-white/85 p-6 shadow-card backdrop-blur sm:p-8">
+    <form
+      onSubmit={submit}
+      noValidate
+      aria-busy={status === "submitting"}
+      className="flex flex-col gap-6 rounded-card border border-border/80 bg-white/85 p-6 shadow-card backdrop-blur sm:p-8"
+    >
       <div className="hidden" aria-hidden="true">
         <label>
           Website
@@ -231,13 +279,27 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
       {status === "success" && (
         <div role="status" aria-live="polite" className="flex gap-3 rounded-lg border border-success/30 bg-success/5 p-4">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <p className="text-small font-semibold text-text">{formDict.successTitle}</p>
             <p className="text-small text-text-muted">{feedback}</p>
             {referenceId && <p className="text-small text-success">{referenceId}</p>}
-            <a href={SITE_CONFIG.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-small font-semibold text-accent hover:underline">
-              {dict.common.whatsapp}
-            </a>
+            {whatsappLink && (
+              <>
+                <p className="text-small text-text-muted">
+                  {whatsappOpened ? formDict.whatsappOpened : formDict.whatsappBlocked}
+                </p>
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cx(buttonLime, "mt-1 w-fit px-4 py-2.5")}
+                >
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  {formDict.openWhatsapp}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -264,7 +326,11 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
 
       <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-small text-text-muted">{formDict.footnote}</p>
-        <button type="submit" disabled={status === "submitting"} className={cx(buttonPrimary, "w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto")}>
+        <button
+          type="submit"
+          disabled={status === "submitting"}
+          className={cx(buttonPrimary, "w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto")}
+        >
           {status === "submitting" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {status === "submitting" ? formDict.submitting : formDict.submit}
         </button>

@@ -100,6 +100,7 @@ export function Footer({ locale, dict }: FooterProps) {
             © {new Date().getFullYear()} {SITE_CONFIG.brandName}. {dict.footer.rights}
           </p>
           <div className="flex flex-wrap items-center gap-5">
+            {/* Privacy Policy and Terms & Conditions links temporarily hidden — content needs correction. Uncomment when finalised.
             <nav aria-label={dict.footer.legalTitle} className="flex flex-wrap gap-5">
               <Link href={href("/privacy")} className="text-small text-white/40 transition-colors hover:text-accent-fill">
                 {dict.footer.privacy}
@@ -108,6 +109,7 @@ export function Footer({ locale, dict }: FooterProps) {
                 {dict.footer.terms}
               </Link>
             </nav>
+            */}
             <Link
               href={href("")}
               aria-label="Back to top"
