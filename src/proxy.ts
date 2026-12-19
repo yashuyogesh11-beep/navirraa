@@ -17,11 +17,18 @@ function preferredLocale(request: NextRequest): Locale {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const hasLocale = locales.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
+  if (pathname === `/${defaultLocale}` || pathname.startsWith(`/${defaultLocale}/`)) {
+    const stripped = pathname.slice(`/${defaultLocale}`.length) || "/";
+    const url = request.nextUrl.clone();
+    url.pathname = stripped;
+    return NextResponse.redirect(url);
+  }
+
+  const hasNonDefaultLocale = locales.some(
+    (locale) => locale !== defaultLocale && (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
   );
 
-  if (hasLocale) {
+  if (hasNonDefaultLocale) {
     const locale = pathname.split("/")[1];
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-navira-locale", locale);
@@ -31,7 +38,14 @@ export async function proxy(request: NextRequest) {
   const locale = preferredLocale(request);
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
+
+  if (locale !== defaultLocale) {
+    return NextResponse.redirect(url);
+  }
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-navira-locale", defaultLocale);
+  return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
 }
 
 export const config = {

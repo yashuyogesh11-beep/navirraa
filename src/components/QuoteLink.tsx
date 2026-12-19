@@ -3,6 +3,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { localizedPath } from "@/i18n/config";
 import { scrollToSection } from "@/lib/scroll";
 
 interface QuoteLinkProps {
@@ -17,7 +18,7 @@ interface QuoteLinkProps {
  */
 export function QuoteLink({ locale, className, children }: QuoteLinkProps) {
   const pathname = usePathname();
-  const contactPath = `/${locale}/contact`;
+  const contactPath = localizedPath(locale, "/contact");
   const href = `${contactPath}?quote=1#enquiry`;
   const onContactPage = pathname === contactPath || pathname === `${contactPath}/`;
 

@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { ScrollProgress } from "@/components/MotionPrimitives";
-import { localeCookie, localeNames, locales, type Locale } from "@/i18n/config";
+import { defaultLocale, localeCookie, localeNames, locales, localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { buttonPrimary, cx } from "@/lib/ui";
@@ -29,11 +29,13 @@ const mainLinks = [
 const shortLocale: Record<Locale, string> = { en: "EN", hi: "हिं" };
 
 function pathForLocale(pathname: string, next: Locale) {
-  const segments = pathname.split("/");
-  if (segments[1] && locales.includes(segments[1] as Locale)) segments[1] = next;
-  else segments.splice(1, 0, next);
-  const path = segments.join("/") || `/${next}`;
-  return path.endsWith("/") ? path.slice(0, -1) || `/${next}` : path;
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments[0] && locales.includes(segments[0] as Locale)) {
+    segments.shift();
+  }
+  const rest = segments.length > 0 ? `/${segments.join("/")}` : "";
+  if (next === defaultLocale) return rest || "/";
+  return `/${next}${rest}`;
 }
 
 function rememberLocale(next: Locale) {
@@ -100,9 +102,11 @@ export function Navbar({ locale, nav, serviceItems }: NavbarProps) {
     };
   }, [mobileOpen]);
 
-  const href = (path: string) => (path ? `/${locale}${path}` : `/${locale}`);
+  const href = (path: string) => localizedPath(locale, path);
   const isActive = (path: string) =>
-    path === "" ? pathname === href("") : pathname === href(path) || pathname.startsWith(`${href(path)}/`);
+    path === ""
+      ? pathname === href("") || pathname === `/${locale}`
+      : pathname === href(path) || pathname.startsWith(`${href(path)}/`);
 
   const closeMenus = () => {
     navRef.current?.querySelectorAll("details").forEach((detail) => {

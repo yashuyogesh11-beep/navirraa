@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
-import type { Locale } from "@/i18n/config";
+import { localizedPath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { container } from "@/lib/ui";
@@ -12,7 +12,7 @@ interface FooterProps {
 }
 
 export function Footer({ locale, dict }: FooterProps) {
-  const href = (path: string) => `/${locale}${path}`;
+  const href = (path: string) => localizedPath(locale, path);
   const nav = dict.nav;
   const label = "text-label uppercase text-accent-fill";
 

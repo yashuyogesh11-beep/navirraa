@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Check, Plus } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
-import { isLocale } from "@/i18n/config";
+import { isLocale, localizedPath } from "@/i18n/config";
 import { Reveal, SectionReveal, SplitText, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { MediaImage } from "@/components/Visuals";
 import { SectionHeading } from "@/components/PageHero";
@@ -28,7 +28,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   if (!isLocale(lang)) return null;
   const dict = getDictionary(lang);
-  const href = (path: string) => `/${lang}${path}`;
+  const href = (path: string) => localizedPath(lang, path);
   const marquee = [...dict.home.services.items, ...dict.home.services.items];
 
   return (

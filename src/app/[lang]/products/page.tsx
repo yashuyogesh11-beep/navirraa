@@ -5,7 +5,7 @@ import { PageHero, SectionHeading } from "@/components/PageHero";
 import { SectionReveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
-import { isLocale } from "@/i18n/config";
+import { isLocale, localizedPath } from "@/i18n/config";
 import { buttonPrimary, buttonQuiet, container, cx, section } from "@/lib/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -20,7 +20,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
   if (!isLocale(lang)) return null;
   const dict = getDictionary(lang);
   const page = dict.productsPage;
-  const href = (path: string) => `/${lang}${path}`;
+  const href = (path: string) => localizedPath(lang, path);
 
   return (
     <>

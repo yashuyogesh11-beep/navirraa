@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Check } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
-import { isLocale } from "@/i18n/config";
+import { isLocale, localizedPath } from "@/i18n/config";
 import { BeforeAfter, VisualPanel } from "@/components/Visuals";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { QuoteLink } from "@/components/QuoteLink";
@@ -20,7 +20,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
   if (!isLocale(lang)) return null;
   const dict = getDictionary(lang);
   const page = dict.servicesPage;
-  const href = (path: string) => `/${lang}${path}`;
+  const href = (path: string) => localizedPath(lang, path);
   const ids = ["software", "web", "ai"];
 
   return (

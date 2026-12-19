@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Compass, Target } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
-import { isLocale } from "@/i18n/config";
+import { isLocale, localizedPath } from "@/i18n/config";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { Reveal, SectionReveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { card, container, cx, section } from "@/lib/ui";
@@ -17,7 +17,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   if (!isLocale(lang)) return null;
   const dict = getDictionary(lang);
   const page = dict.aboutPage;
-  const href = (path: string) => `/${lang}${path}`;
+  const href = (path: string) => localizedPath(lang, path);
 
   return (
     <>

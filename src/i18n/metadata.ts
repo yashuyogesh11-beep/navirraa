@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isLocale, locales, type Locale } from "./config";
+import { isLocale, locales, localizedPath, type Locale } from "./config";
 import type { Dictionary } from "./dictionaries/en";
 import { getDictionary } from "./get-dictionary";
 
@@ -9,11 +9,6 @@ export const ogLocales: Record<Locale, string> = {
   en: "en_US",
   hi: "hi_IN",
 };
-
-export function localizedPath(locale: Locale, path: string): string {
-  const clean = path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
-  return `/${locale}${clean}`;
-}
 
 export function absoluteUrl(locale: Locale, path: string): string {
   return `${siteUrl}${localizedPath(locale, path)}`;

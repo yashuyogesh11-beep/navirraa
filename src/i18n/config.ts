@@ -15,3 +15,10 @@ export const localeNames: Record<Locale, string> = {
 export function isHindi(locale: Locale): boolean {
   return locale === "hi";
 }
+
+/** Builds a clean route path: default English omits `/en`, Hindi keeps `/hi`. */
+export function localizedPath(locale: Locale | string, path = ""): string {
+  const clean = path === "/" ? "" : path === "" || path.startsWith("/") ? path : `/${path}`;
+  if (locale === defaultLocale) return clean || "/";
+  return `/${locale}${clean}`;
+}
