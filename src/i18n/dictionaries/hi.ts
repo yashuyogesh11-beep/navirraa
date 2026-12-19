@@ -322,7 +322,7 @@ export const hi: Dictionary = {
     },
   },
   footer: {
-    intro: "एक technology company जो businesses, startups और institutions के लिए practical tools बनाती है।",
+    intro: "एक tech company जो businesses, startups और institutions के लिए practical tools बनाती है।",
     servicesTitle: "Services",
     navTitle: "Navigate",
     contactTitle: "Contact",
@@ -462,7 +462,7 @@ export const hi: Dictionary = {
     },
     about: {
       title: "About Us",
-      description: "Tech Navira से मिलिए: practical और साफ़ समझाए गए काम पर focus करने वाली एक नई technology company।",
+      description: "Tech Navira से मिलिए: practical और साफ़ समझाए गए काम पर focus करने वाली एक नई tech company।",
     },
     contact: {
       title: "संपर्क करें",

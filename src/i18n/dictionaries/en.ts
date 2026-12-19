@@ -320,7 +320,7 @@ export const en = {
     },
   },
   footer: {
-    intro: "A technology company building practical tools for businesses, startups and institutions.",
+    intro: "A tech company building practical tools for businesses, startups and institutions.",
     servicesTitle: "Services",
     navTitle: "Navigate",
     contactTitle: "Contact",
@@ -460,7 +460,7 @@ export const en = {
     },
     about: {
       title: "About Us",
-      description: "Meet Tech Navira: a new technology company focused on practical, clearly explained work.",
+      description: "Meet Tech Navira: a new tech company focused on practical, clearly explained work.",
     },
     contact: {
       title: "Contact",
