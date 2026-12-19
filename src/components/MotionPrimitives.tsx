@@ -72,6 +72,29 @@ export function Reveal({
   );
 }
 
+/** Gentle fade-and-rise for a whole section as it enters the viewport. */
+export function SectionReveal({
+  children,
+  className,
+  y = 40,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  y?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.06, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 const groupVariants = {
   hidden: {},
   show: {

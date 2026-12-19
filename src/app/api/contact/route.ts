@@ -135,25 +135,11 @@ export async function POST(request: NextRequest) {
       receivedAt: new Date().toISOString(),
     };
 
-    // Optional delivery target. Never hardcode credentials in source.
-    const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL;
-    if (webhookUrl) {
-      try {
-        const delivery = await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!delivery.ok) throw new Error(`Webhook responded ${delivery.status}`);
-      } catch {
-        return NextResponse.json(
-          { ok: false, error: formMessages.errorBody },
-          { status: 502 }
-        );
-      }
-    } else {
-      // Development fallback: record metadata only, never full personal data.
-      console.info("[Tech Navira enquiry]", {
+    // Delivery target is configured through the environment. Never hardcode credentials in source.
+    const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
+    if (!webhookUrl) {
+      // No storage or delivery destination is configured, so do not claim the enquiry was received.
+      console.error("[Tech Navira enquiry] ENQUIRY_WEBHOOK_URL is not configured; enquiry was not stored.", {
         referenceId,
         lang,
         service,
@@ -162,6 +148,25 @@ export async function POST(request: NextRequest) {
         descriptionLength: description.length,
         receivedAt: payload.receivedAt,
       });
+      return NextResponse.json(
+        { ok: false, error: formMessages.unavailable },
+        { status: 503 }
+      );
+    }
+
+    try {
+      const delivery = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!delivery.ok) throw new Error(`Webhook responded ${delivery.status}`);
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: formMessages.deliveryError },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json(

@@ -27,6 +27,7 @@ export const en = {
     requestQuote: "Request a Quote",
     whatsapp: "Chat on WhatsApp",
     illustrative: "Illustrative interface",
+    illustrativeDisclaimer: "* Illustrative interface — not an actual product",
   },
   home: {
     hero: {
@@ -291,6 +292,10 @@ export const en = {
       successBody: "Thank you. We have recorded your enquiry. For a faster response, you can also message us on WhatsApp.",
       errorTitle: "We could not send that",
       errorBody: "Please check the highlighted fields or try again.",
+      deliveryError:
+        "We could not deliver your enquiry right now. Please try again in a moment, or contact us by email or WhatsApp.",
+      unavailable:
+        "Online enquiries are not connected right now. Please email us or message us on WhatsApp so we do not miss your requirement.",
       validation: {
         name: "Enter your name (2–100 characters).",
         email: "Enter a valid email address.",
@@ -299,7 +304,7 @@ export const en = {
         budget: "Select a valid budget option.",
         description: "Add at least 10 characters about your project.",
         generic: "Please fix the highlighted fields before submitting.",
-        network: "Network error. Please try again.",
+        network: "Could not reach the server. Check your connection and try again, or contact us by email or WhatsApp.",
       },
       footnote: "We use your details only to respond to this enquiry.",
       quoteNote: "Asking for a quote? Tell us the scope and we will reply with questions before any price.",

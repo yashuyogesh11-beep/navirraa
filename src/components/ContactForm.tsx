@@ -80,12 +80,22 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, quote, lang: locale }),
       });
-      const data = await response.json();
+      let data: {
+        ok?: boolean;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+        referenceId?: string;
+      } = {};
+      try {
+        data = await response.json();
+      } catch {
+        // Fall through to the status-based error below when the response is not JSON.
+      }
 
       if (!response.ok || !data.ok) {
         if (data.fieldErrors) setErrors(data.fieldErrors);
         setStatus("error");
-        setFeedback(data.error || formDict.errorBody);
+        setFeedback(data.error || (response.status >= 500 ? formDict.deliveryError : formDict.errorBody));
         return;
       }
 
@@ -235,6 +245,16 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
           <div>
             <p className="text-small font-semibold text-error">{formDict.errorTitle}</p>
             <p className="text-small text-text-muted">{feedback}</p>
+            {Object.keys(errors).length === 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small font-semibold">
+                <a href={`mailto:${SITE_CONFIG.email}`} className="break-all text-accent hover:underline">
+                  {SITE_CONFIG.email}
+                </a>
+                <a href={SITE_CONFIG.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  {dict.common.whatsapp}
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}

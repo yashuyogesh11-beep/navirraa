@@ -29,6 +29,7 @@ export const hi: Dictionary = {
     requestQuote: "Quote माँगें",
     whatsapp: "WhatsApp पर बात करें",
     illustrative: "Sample interface",
+    illustrativeDisclaimer: "* Illustrative interface — not an actual product",
   },
   home: {
     hero: {
@@ -293,6 +294,10 @@ export const hi: Dictionary = {
       successBody: "धन्यवाद। हमने आपकी enquiry दर्ज कर ली है। तेज़ जवाब के लिए WhatsApp पर भी message भेज सकते हैं।",
       errorTitle: "Enquiry नहीं भेज पाए",
       errorBody: "कृपया highlighted fields check करें या दोबारा try करें।",
+      deliveryError:
+        "अभी आपकी enquiry deliver नहीं हो पाई। कृपया थोड़ी देर बाद दोबारा try करें, या हमें email या WhatsApp पर message करें।",
+      unavailable:
+        "Online enquiry अभी connected नहीं है। कृपया हमें email करें या WhatsApp पर message करें ताकि आपकी requirement छूटे नहीं।",
       validation: {
         name: "अपना नाम लिखें (2–100 characters)।",
         email: "सही Email address लिखें।",
@@ -301,7 +306,7 @@ export const hi: Dictionary = {
         budget: "सही budget option चुनें।",
         description: "अपने project के बारे में कम से कम 10 characters लिखें।",
         generic: "भेजने से पहले highlighted fields ठीक करें।",
-        network: "Network error। कृपया दोबारा try करें।",
+        network: "Server से connect नहीं हो पाया। Connection check करके दोबारा try करें, या हमें email या WhatsApp पर message करें।",
       },
       footnote: "आपकी details सिर्फ इस enquiry का जवाब देने के लिए इस्तेमाल होती हैं।",
       quoteNote: "Quote चाहिए? Scope बताइए; price से पहले हम कुछ सवाल पूछेंगे।",

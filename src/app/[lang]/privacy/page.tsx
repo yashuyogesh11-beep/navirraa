@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
-import { Reveal } from "@/components/MotionPrimitives";
+import { Reveal, SectionReveal } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
@@ -22,9 +22,10 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
   return (
     <>
       <PageHero eyebrow={dict.footer.legalTitle} title={legal.privacyTitle} description={legal.privacyIntro} />
-      <section className={section}>
-        <div className={container}>
-          <div className="mx-auto max-w-3xl">
+      <SectionReveal>
+        <section className={section}>
+          <div className={container}>
+            <div className="mx-auto max-w-3xl">
             <Reveal>
               <article className="rounded-card border border-border/80 bg-white p-6 shadow-card sm:p-8">
                 <p className="text-label uppercase text-text-subtle">
@@ -52,10 +53,11 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               {legal.back}
-            </Link>
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
     </>
   );
 }

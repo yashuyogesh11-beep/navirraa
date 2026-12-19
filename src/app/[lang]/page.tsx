@@ -4,7 +4,7 @@ import { ArrowRight, Check, Plus } from "lucide-react";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
-import { Reveal, SplitText, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
+import { Reveal, SectionReveal, SplitText, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { MediaImage } from "@/components/Visuals";
 import { SectionHeading } from "@/components/PageHero";
 import { heroImage, industryImages, serviceImages } from "@/lib/images";
@@ -75,7 +75,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               />
             </Reveal>
             <Reveal delay={0.5}>
-              <p className="mt-4 text-center text-label uppercase text-text-subtle lg:mt-12">{dict.common.illustrative}</p>
+              <p className="mt-3 text-center text-[10px] font-normal leading-snug tracking-normal normal-case text-text-subtle/50 lg:mt-4">
+                {dict.common.illustrativeDisclaimer}
+              </p>
             </Reveal>
           </div>
         </div>
@@ -122,8 +124,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       </div>
 
       {/* Services — problem, solution, result, and a diagram for each. */}
-      <section className={cx(section, "relative border-b border-border")}>
-        <div className={container}>
+      <SectionReveal>
+        <section className={cx(section, "relative border-b border-border")}>
+          <div className={container}>
           <SectionHeading
             eyebrow={dict.home.services.eyebrow}
             title={dict.home.services.title}
@@ -158,13 +161,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 </article>
               </StaggerItem>
             ))}
-          </StaggerGroup>
-        </div>
-      </section>
+            </StaggerGroup>
+          </div>
+        </section>
+      </SectionReveal>
 
       {/* Why choose us. */}
-      <section className={cx(section, "band-lime relative overflow-hidden border-b border-border")}>
-        <div className={container}>
+      <SectionReveal>
+        <section className={cx(section, "band-lime relative overflow-hidden border-b border-border")}>
+          <div className={container}>
           <SectionHeading
             eyebrow={dict.home.why.eyebrow}
             title={dict.home.why.title}
@@ -183,13 +188,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 </div>
               </StaggerItem>
             ))}
-          </StaggerGroup>
-        </div>
-      </section>
+            </StaggerGroup>
+          </div>
+        </section>
+      </SectionReveal>
 
       {/* Process — five connected steps. */}
-      <section className={cx(section, "relative border-b border-border bg-surface-light/40")}>
-        <div className={container}>
+      <SectionReveal>
+        <section className={cx(section, "relative border-b border-border bg-surface-light/40")}>
+          <div className={container}>
           <SectionHeading
             eyebrow={dict.home.process.eyebrow}
             title={dict.home.process.title}
@@ -212,13 +219,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 </div>
               </StaggerItem>
             ))}
-          </StaggerGroup>
-        </div>
-      </section>
+            </StaggerGroup>
+          </div>
+        </section>
+      </SectionReveal>
 
       {/* Industries. */}
-      <section className={cx(section, "relative border-b border-border")}>
-        <div className={container}>
+      <SectionReveal>
+        <section className={cx(section, "relative border-b border-border")}>
+          <div className={container}>
           <SectionHeading
             eyebrow={dict.home.industries.eyebrow}
             title={dict.home.industries.title}
@@ -242,13 +251,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 </div>
               </StaggerItem>
             ))}
-          </StaggerGroup>
-        </div>
-      </section>
+            </StaggerGroup>
+          </div>
+        </section>
+      </SectionReveal>
 
       {/* FAQ. */}
-      <section className={section}>
-        <div className={cx(container, "grid gap-10 lg:grid-cols-12 lg:gap-14")}>
+      <SectionReveal>
+        <section className={section}>
+          <div className={cx(container, "grid gap-10 lg:grid-cols-12 lg:gap-14")}>
           <div className="lg:col-span-4">
             <Reveal>
               <p className={eyebrow}>
@@ -275,13 +286,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 </details>
               </Reveal>
             ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
 
       {/* Final CTA */}
-      <section className="px-4 pb-8 sm:px-6">
-        <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+      <SectionReveal>
+        <section className="px-4 pb-8 sm:px-6">
+          <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16 lg:py-20">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-[380px] w-[380px] rounded-full bg-accent-fill/20 blur-[100px]"
@@ -299,13 +312,14 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <h2 className="mt-5 font-display text-section text-white">{dict.home.final.title}</h2>
               <p className="mt-4 max-w-xl text-lead text-white/60">{dict.home.final.description}</p>
             </div>
-            <Link href={href("/contact")} className={buttonLime}>
-              {dict.home.final.cta}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+              <Link href={href("/contact")} className={buttonLime}>
+                {dict.home.final.cta}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
     </>
   );
 }

@@ -24,7 +24,7 @@ export function Footer({ locale, dict }: FooterProps) {
       />
 
       <div className={container}>
-        <div className="relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
+        <div className="relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.3fr]">
           <div className="flex flex-col gap-5">
             <Link href={href("")} className="flex w-fit items-center rounded-lg" aria-label={nav.home}>
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-bg p-1.5 ring-1 ring-white/20">
@@ -52,26 +52,11 @@ export function Footer({ locale, dict }: FooterProps) {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h2 className={label}>{dict.footer.servicesTitle}</h2>
-            <div className="mt-1 flex flex-col gap-2.5">
-              {dict.servicesPage.categories.map((category, index) => (
-                <Link
-                  key={category.title}
-                  href={`${href("/services")}#${["software", "web", "ai"][index] ?? ""}`}
-                  className="text-small text-white/60 transition-colors hover:text-accent-fill"
-                >
-                  {category.title}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3">
             <h2 className={label}>{dict.footer.navTitle}</h2>
             <div className="mt-1 flex flex-col gap-2.5">
               <Link href={href("")} className="text-small text-white/60 transition-colors hover:text-accent-fill">{nav.home}</Link>
               <Link href={href("/services")} className="text-small text-white/60 transition-colors hover:text-accent-fill">{nav.services}</Link>
-              <Link href={href("/products")} className="text-small text-white/60 transition-colors hover:text-accent-fill">{nav.products}</Link>
+              {/* Products link temporarily hidden from footer. Keep the /products page intact. */}
               <Link href={href("/about")} className="text-small text-white/60 transition-colors hover:text-accent-fill">{nav.about}</Link>
               <Link href={href("/contact")} className="text-small text-white/60 transition-colors hover:text-accent-fill">{nav.contact}</Link>
             </div>

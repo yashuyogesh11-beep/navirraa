@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHero } from "@/components/PageHero";
-import { Reveal } from "@/components/MotionPrimitives";
+import { Reveal, SectionReveal } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
@@ -31,8 +31,9 @@ export default async function ContactPage({
     <>
       <PageHero eyebrow={dict.nav.contact} title={page.heroTitle} description={page.heroDesc} />
 
-      <section className={section}>
-        <div className={cx(container, "grid gap-8 lg:grid-cols-12 lg:gap-10")}>
+      <SectionReveal>
+        <section className={section}>
+          <div className={cx(container, "grid gap-8 lg:grid-cols-12 lg:gap-10")}>
           <div className="flex flex-col gap-6 lg:col-span-5">
             <Reveal>
               <div className="rounded-card border border-border/80 bg-white p-6 shadow-card sm:p-7">
@@ -85,14 +86,15 @@ export default async function ContactPage({
             </Reveal>
           </div>
 
-          <div id="enquiry" className="scroll-mt-28 lg:col-span-7">
-            <Reveal delay={0.1}>
-              <h2 className="mb-6 font-display text-section text-text">{page.form.title}</h2>
-              <ContactForm locale={lang} dict={dict} quote={quote === "1"} />
-            </Reveal>
+            <div id="enquiry" className="scroll-mt-28 lg:col-span-7">
+              <Reveal delay={0.1}>
+                <h2 className="mb-6 font-display text-section text-text">{page.form.title}</h2>
+                <ContactForm locale={lang} dict={dict} quote={quote === "1"} />
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
     </>
   );
 }

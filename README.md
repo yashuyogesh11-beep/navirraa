@@ -5,7 +5,7 @@ Bilingual (English + हिन्दी) website for Tech Navira — a new techn
 - **Live:** [https://navirraa.vercel.app](https://navirraa.vercel.app)
 - **Repository:** [https://github.com/yashuyogesh11-beep/navirraa](https://github.com/yashuyogesh11-beep/navirraa)
 
-Production uses the environment variable `NEXT_PUBLIC_SITE_URL=https://navirraa.vercel.app` (set in Vercel) so canonical URLs and sitemap entries match the live domain. The optional `ENQUIRY_WEBHOOK_URL` can be added in Vercel to deliver contact enquiries to a monitored destination; without it, the API logs metadata only.
+Production uses the environment variable `NEXT_PUBLIC_SITE_URL=https://navirraa.vercel.app` (set in Vercel) so canonical URLs and sitemap entries match the live domain. The optional `ENQUIRY_WEBHOOK_URL` can be added in Vercel to deliver contact enquiries to a monitored destination; without it, enquiries are not stored and the API returns a clear unavailable error with direct email/WhatsApp fallbacks.
 
 ## Stack
 
@@ -61,7 +61,7 @@ Every page exists in both languages:
 | Variable | Purpose |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin for sitemap, robots and metadata (defaults to `https://technavira.com`) |
-| `ENQUIRY_WEBHOOK_URL` | Optional monitored destination for full enquiry payloads. If unset, only non-PII metadata is logged locally. |
+| `ENQUIRY_WEBHOOK_URL` | Optional monitored destination for full enquiry payloads. If unset, no enquiry is stored and the API returns an unavailable error. |
 
 Never commit real credentials.
 

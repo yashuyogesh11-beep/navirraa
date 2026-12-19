@@ -6,7 +6,7 @@ import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
 import { BeforeAfter, VisualPanel } from "@/components/Visuals";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
+import { Reveal, SectionReveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { buttonLime, buttonPrimary, container, cx, section } from "@/lib/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -37,21 +37,24 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
       />
 
       {/* Before/after comparison. */}
-      <section className={cx(section, "border-b border-border bg-surface-light/40")}>
-        <div className={container}>
-          <SectionHeading
-            eyebrow={page.beforeAfter.eyebrow}
-            title={page.beforeAfter.title}
-          />
-          <div className="mt-10">
-            <BeforeAfter dict={page.beforeAfter} />
+      <SectionReveal>
+        <section className={cx(section, "border-b border-border bg-surface-light/40")}>
+          <div className={container}>
+            <SectionHeading
+              eyebrow={page.beforeAfter.eyebrow}
+              title={page.beforeAfter.title}
+            />
+            <div className="mt-10">
+              <BeforeAfter dict={page.beforeAfter} />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
 
       {/* Services — a short plain-language summary for each offering. */}
-      <section className={cx(section, "border-b border-border")}>
-        <div className={container}>
+      <SectionReveal>
+        <section className={cx(section, "border-b border-border")}>
+          <div className={container}>
           <SectionHeading
             eyebrow={dict.nav.services}
             title={page.sectionTitle}
@@ -101,14 +104,16 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
                   </div>
                 </article>
               </Reveal>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
 
       {/* Quotation approach. */}
-      <section className="px-4 py-8 sm:px-6">
-        <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16">
+      <SectionReveal>
+        <section className="px-4 py-8 sm:px-6">
+          <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-[360px] w-[360px] rounded-full bg-accent-fill/15 blur-[100px]"
@@ -138,11 +143,12 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
                   {page.quote.cta}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-              </StaggerItem>
-            </StaggerGroup>
+                </StaggerItem>
+              </StaggerGroup>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
     </>
   );
 }

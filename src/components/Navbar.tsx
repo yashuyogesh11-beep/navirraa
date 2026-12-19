@@ -21,7 +21,7 @@ interface NavbarProps {
 const mainLinks = [
   { key: "home", path: "" },
   { key: "services", path: "/services" },
-  { key: "products", path: "/products" },
+  // Products is temporarily hidden from the main navigation. Keep the page and its code intact.
   { key: "about", path: "/about" },
   { key: "contact", path: "/contact" },
 ] as const;
@@ -288,21 +288,18 @@ export function Navbar({ locale, nav, serviceItems }: NavbarProps) {
             className="max-h-[calc(100dvh-4.5rem)] overflow-x-hidden overflow-y-auto border-t border-border bg-bg/95 backdrop-blur-xl lg:hidden"
           >
             <nav aria-label={nav.mobile} className={cx(container, "flex flex-col gap-1 py-5")}>
-              {mainLinks.map((item, index) => (
+              {mainLinks.map((item) => (
                 <Link
                   key={item.key}
                   href={href(item.path)}
                   aria-current={isActive(item.path) ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={cx(
-                    "flex items-center justify-between rounded-xl px-3 py-3 font-display text-xl font-medium tracking-[-0.02em]",
+                    "flex items-center rounded-xl px-3 py-3 font-display text-xl font-medium tracking-[-0.02em]",
                     isActive(item.path) ? "bg-white text-text shadow-card" : "text-text-muted"
                   )}
                 >
                   {nav[item.key]}
-                  <span className="font-body text-[10px] font-semibold tabular-nums text-text-subtle">
-                    0{index + 1}
-                  </span>
                 </Link>
               ))}
 

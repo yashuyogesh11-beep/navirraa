@@ -5,7 +5,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
+import { Reveal, SectionReveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { card, container, cx, section } from "@/lib/ui";
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -23,9 +23,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
     <>
       <PageHero eyebrow={dict.nav.about} title={page.heroTitle} description={page.heroDesc} />
 
-      <section className={cx(section, "border-b border-border")}>
-        <div className={container}>
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <SectionReveal>
+        <section className={cx(section, "border-b border-border")}>
+          <div className={container}>
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
               <Reveal>
                 <p className="text-label uppercase text-accent">{dict.nav.about}</p>
@@ -59,13 +60,15 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                 </Reveal>
               </div>
             </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
 
       {/* How we work. */}
-      <section className={cx(section, "border-b border-border")}>
-        <div className={container}>
+      <SectionReveal>
+        <section className={cx(section, "border-b border-border")}>
+          <div className={container}>
           <SectionHeading
             eyebrow={dict.nav.about}
             title={page.philosophy.title}
@@ -83,12 +86,14 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                 </div>
               </StaggerItem>
             ))}
-          </StaggerGroup>
-        </div>
-      </section>
+            </StaggerGroup>
+          </div>
+        </section>
+      </SectionReveal>
 
-      <section className={cx(section, "border-b border-border bg-surface-light/40")}>
-        <div className={container}>
+      <SectionReveal>
+        <section className={cx(section, "border-b border-border bg-surface-light/40")}>
+          <div className={container}>
           <SectionHeading eyebrow={dict.nav.services} title={page.practices.title} description={page.practices.subtitle} />
           <StaggerGroup className="mt-10 grid gap-5 md:grid-cols-3">
             {page.practices.items.map((item, index) => (
@@ -105,12 +110,14 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                 </div>
               </StaggerItem>
             ))}
-          </StaggerGroup>
-        </div>
-      </section>
+            </StaggerGroup>
+          </div>
+        </section>
+      </SectionReveal>
 
-      <section className="px-4 py-8 sm:px-6">
-        <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16">
+      <SectionReveal>
+        <section className="px-4 py-8 sm:px-6">
+          <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-[360px] w-[360px] rounded-full bg-accent-fill/15 blur-[100px]"
@@ -120,16 +127,17 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
               <h2 className="font-display text-section text-white">{page.cta.title}</h2>
               <p className="mt-4 max-w-xl text-lead text-white/60">{page.cta.desc}</p>
             </div>
-            <Link
-              href={href("/contact")}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-fill px-6 py-3.5 text-small font-semibold text-on-accent transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-fill-hover"
-            >
-              {page.cta.button}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+              <Link
+                href={href("/contact")}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-fill px-6 py-3.5 text-small font-semibold text-on-accent transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-fill-hover"
+              >
+                {page.cta.button}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
     </>
   );
 }

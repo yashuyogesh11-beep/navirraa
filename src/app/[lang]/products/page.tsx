@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AppWindow, ArrowRight, Globe, Receipt, Smartphone, Workflow } from "lucide-react";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
+import { SectionReveal, StaggerGroup, StaggerItem } from "@/components/MotionPrimitives";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { createMetadata } from "@/i18n/metadata";
 import { isLocale } from "@/i18n/config";
@@ -36,9 +36,10 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
         }
       />
 
-      <section className={cx(section, "border-b border-border")}>
-        <div className={container}>
-          <SectionHeading
+      <SectionReveal>
+        <section className={cx(section, "border-b border-border")}>
+          <div className={container}>
+            <SectionHeading
             eyebrow={page.sectionEyebrow}
             title={page.sectionTitle}
             description={page.sectionSubtitle}
@@ -79,14 +80,16 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
             })}
           </StaggerGroup>
 
-          <p className="mt-8 max-w-3xl rounded-xl border border-border/80 bg-white/70 px-4 py-3 text-small text-text-muted">
-            {page.note}
-          </p>
-        </div>
-      </section>
+            <p className="mt-8 max-w-3xl rounded-xl border border-border/80 bg-white/70 px-4 py-3 text-small text-text-muted">
+              {page.note}
+            </p>
+          </div>
+        </section>
+      </SectionReveal>
 
-      <section className="px-4 pb-8 sm:px-6">
-        <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16">
+      <SectionReveal>
+        <section className="px-4 pb-8 sm:px-6">
+          <div className="section-dark relative mx-auto max-w-[1440px] overflow-hidden rounded-[2rem] px-6 py-14 sm:px-10 sm:py-16 lg:px-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-[360px] w-[360px] rounded-full bg-accent-fill/15 blur-[100px]"
@@ -96,16 +99,17 @@ export default async function ProductsPage({ params }: { params: Promise<{ lang:
               <h2 className="font-display text-section text-white">{page.cta.title}</h2>
               <p className="mt-4 max-w-xl text-lead text-white/60">{page.cta.desc}</p>
             </div>
-            <Link
-              href={href("/contact")}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-fill px-6 py-3.5 text-small font-semibold text-on-accent transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-fill-hover"
-            >
-              {page.cta.button}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+              <Link
+                href={href("/contact")}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-fill px-6 py-3.5 text-small font-semibold text-on-accent transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-fill-hover"
+              >
+                {page.cta.button}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </SectionReveal>
     </>
   );
 }
