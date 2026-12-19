@@ -1,0 +1,129 @@
+export const ENQUIRY_STATUSES = [
+  "New",
+  "Contacted",
+  "In Progress",
+  "Completed",
+  "Rejected",
+] as const;
+
+export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
+
+export const ENQUIRY_SERVICES = [
+  "billing",
+  "web",
+  "webapp",
+  "mobile",
+  "ai",
+  "other",
+] as const;
+
+export type EnquiryService = (typeof ENQUIRY_SERVICES)[number];
+
+export const ENQUIRY_BUDGETS = ["", "small", "medium", "large"] as const;
+
+export type EnquiryBudget = (typeof ENQUIRY_BUDGETS)[number];
+
+export const SERVICE_LABELS: Record<EnquiryService, string> = {
+  billing: "Business Software",
+  web: "Website",
+  webapp: "Web Application",
+  mobile: "Mobile Application",
+  ai: "Smart Automation",
+  other: "Something Else",
+};
+
+export const BUDGET_LABELS: Record<EnquiryBudget, string> = {
+  "": "Prefer to discuss",
+  small: "Small project",
+  medium: "Medium project",
+  large: "Larger project",
+};
+
+export const ENQUIRY_SUCCESS_MESSAGE =
+  "Thank you for contacting Tech Navira. Your enquiry has been received successfully. Our team will review your requirements and get back to you soon.";
+
+export const ENQUIRIES_PAGE_SIZE = 8;
+
+export interface Enquiry {
+  id: string;
+  reference_id: string;
+  full_name: string;
+  email: string;
+  whatsapp: string | null;
+  company: string | null;
+  service: string;
+  budget: string;
+  description: string;
+  status: EnquiryStatus;
+  locale: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EnquiryListFilters {
+  name: string;
+  email: string;
+  service: string;
+  status: string;
+  sort: "newest" | "oldest";
+}
+
+export function isEnquiryStatus(value: unknown): value is EnquiryStatus {
+  return (
+    typeof value === "string" &&
+    (ENQUIRY_STATUSES as readonly string[]).includes(value)
+  );
+}
+
+export function isEnquiryService(value: unknown): value is EnquiryService {
+  return (
+    typeof value === "string" &&
+    (ENQUIRY_SERVICES as readonly string[]).includes(value)
+  );
+}
+
+export function serviceLabel(value: string): string {
+  return isEnquiryService(value) ? SERVICE_LABELS[value] : value || "—";
+}
+
+export function budgetLabel(value: string): string {
+  return (ENQUIRY_BUDGETS as readonly string[]).includes(value)
+    ? BUDGET_LABELS[value as EnquiryBudget]
+    : value || "Prefer to discuss";
+}
+
+export const STATUS_BADGE_STYLES: Record<EnquiryStatus, string> = {
+  New: "border-[#c9f53b]/30 bg-[#c9f53b]/10 text-[#d8fa6a]",
+  Contacted: "border-sky-400/30 bg-sky-400/10 text-sky-300",
+  "In Progress": "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  Completed: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+  Rejected: "border-rose-400/30 bg-rose-400/10 text-rose-300",
+};
+
+export const STATUS_DOT_STYLES: Record<EnquiryStatus, string> = {
+  New: "bg-[#c9f53b]",
+  Contacted: "bg-sky-400",
+  "In Progress": "bg-amber-400",
+  Completed: "bg-emerald-400",
+  Rejected: "bg-rose-400",
+};
+
+export function formatEnquiryDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  const formatted = new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  }).format(date);
+  return `${formatted} IST`;
+}
+
+export function whatsappUrl(number: string): string {
+  const digits = number.replace(/[^0-9]/g, "");
+  return `https://wa.me/${digits}`;
+}

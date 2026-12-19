@@ -289,17 +289,22 @@ export const en = {
       submit: "Send enquiry",
       submitting: "Sending...",
       successTitle: "Enquiry received",
-      successBody: "Thank you. We have recorded your enquiry. For a faster response, you can also message us on WhatsApp.",
+      successBody:
+        "Thank you for contacting Tech Navira. Your enquiry has been received successfully. Our team will review your requirements and get back to you soon.",
       errorTitle: "We could not send that",
       errorBody: "Please check the highlighted fields or try again.",
       deliveryError:
         "We could not deliver your enquiry right now. Please try again in a moment, or contact us by email or WhatsApp.",
       unavailable:
         "Online enquiries are not connected right now. Please email us or message us on WhatsApp so we do not miss your requirement.",
+      spam: "This submission could not be accepted. Please try again from the enquiry form.",
+      rateLimited:
+        "Too many enquiries were submitted from this email address. Please wait a few minutes and try again.",
       validation: {
         name: "Enter your name (2–100 characters).",
         email: "Enter a valid email address.",
         whatsapp: "Enter a valid WhatsApp number with country code.",
+        company: "Keep the company or institution name under 150 characters.",
         service: "Select a valid option.",
         budget: "Select a valid budget option.",
         description: "Add at least 10 characters about your project.",
@@ -344,7 +349,7 @@ export const en = {
       {
         title: "How it is stored",
         paragraphs: [
-          "Enquiries are sent to our website's contact API and then to the enquiry channel configured for our team. The website is hosted on Vercel, and standard server logs such as IP address, request details and browser information may be kept briefly for security and abuse prevention.",
+          "Enquiries submitted through the form are stored securely in our Supabase database and can only be viewed or managed by authorized Tech Navira administrators. The website is hosted on Vercel, and standard server logs such as IP address, request details and browser information may be kept briefly for security and abuse prevention.",
         ],
       },
       {

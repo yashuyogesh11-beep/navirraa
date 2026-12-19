@@ -1,10 +1,17 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";
 import { hi } from "@/i18n/dictionaries/hi";
+import {
+  ENQUIRY_BUDGETS,
+  ENQUIRY_SERVICES,
+  ENQUIRY_SUCCESS_MESSAGE,
+} from "@/lib/enquiries";
+import { createSupabaseAnonClient } from "@/lib/supabase/public";
 
-const ALLOWED_SERVICES = new Set(["billing", "web", "webapp", "mobile", "ai", "other"]);
-const ALLOWED_BUDGETS = new Set(["", "small", "medium", "large"]);
+const ALLOWED_SERVICES = new Set<string>(ENQUIRY_SERVICES);
+const ALLOWED_BUDGETS = new Set<string>(ENQUIRY_BUDGETS);
 const MAX_BODY_BYTES = 16_384;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -45,12 +52,17 @@ function isRateLimited(ip: string): { limited: boolean; retryAfterSec: number } 
   return { limited: false, retryAfterSec: 0 };
 }
 
-function sanitize(value: unknown): string {
+function sanitize(value: unknown, multiline = false): string {
   if (typeof value !== "string") return "";
-  return value
-    .replace(/<[^>]*>/g, "")
-    .replace(/[\u0000-\u001F\u007F]/g, " ")
-    .trim();
+  const withoutTags = value.replace(/<[^>]*>/g, "");
+  if (multiline) {
+    return withoutTags
+      .replace(/\r\n?/g, "\n")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  return withoutTags.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -92,8 +104,9 @@ export async function POST(request: NextRequest) {
     const messages = lang === "hi" ? hi.contactPage.form.validation : en.contactPage.form.validation;
     const formMessages = lang === "hi" ? hi.contactPage.form : en.contactPage.form;
 
+    // Honeypot field: bots that fill every input are rejected without touching the database.
     if (sanitize(record.website).length > 0) {
-      return NextResponse.json({ ok: true, referenceId: "TN-ACCEPTED" }, { status: 200 });
+      return NextResponse.json({ ok: false, error: formMessages.spam }, { status: 400 });
     }
 
     const name = sanitize(record.name);
@@ -101,14 +114,14 @@ export async function POST(request: NextRequest) {
     const whatsapp = sanitize(record.whatsapp);
     const company = sanitize(record.company);
     const service = sanitize(record.service);
-    const description = sanitize(record.description);
+    const description = sanitize(record.description, true);
     const budget = sanitize(record.budget);
-    const quote = record.quote === true;
 
     const fieldErrors: Record<string, string> = {};
     if (name.length < 2 || name.length > 100) fieldErrors.name = messages.name;
     if (!EMAIL_REGEX.test(email) || email.length > 160) fieldErrors.email = messages.email;
     if (whatsapp && !PHONE_REGEX.test(whatsapp)) fieldErrors.whatsapp = messages.whatsapp;
+    if (company.length > 150) fieldErrors.company = messages.company;
     if (!ALLOWED_SERVICES.has(service)) fieldErrors.service = messages.service;
     if (!ALLOWED_BUDGETS.has(budget)) fieldErrors.budget = messages.budget;
     if (description.length < 10 || description.length > 4000) fieldErrors.description = messages.description;
@@ -120,64 +133,65 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const referenceId = `TN-${Date.now().toString(36).toUpperCase()}`;
-    const payload = {
-      referenceId,
-      lang,
-      name,
-      email,
-      whatsapp,
-      company,
-      service,
-      description,
-      budget,
-      quote,
-      receivedAt: new Date().toISOString(),
-    };
-
-    // Delivery target is configured through the environment. Never hardcode credentials in source.
-    const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
-    if (!webhookUrl) {
-      // No storage or delivery destination is configured, so do not claim the enquiry was received.
-      console.error("[Tech Navira enquiry] ENQUIRY_WEBHOOK_URL is not configured; enquiry was not stored.", {
-        referenceId,
-        lang,
-        service,
-        budget,
-        quote,
-        descriptionLength: description.length,
-        receivedAt: payload.receivedAt,
-      });
+    const supabase = createSupabaseAnonClient();
+    if (!supabase) {
+      // Storage is not configured, so never claim the enquiry was received.
+      console.error("[Tech Navira enquiry] Supabase environment variables are not configured; enquiry was not stored.");
       return NextResponse.json(
         { ok: false, error: formMessages.unavailable },
         { status: 503 }
       );
     }
 
-    try {
-      const delivery = await fetch(webhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(10_000),
+    const referenceId = `TN-${Date.now().toString(36).toUpperCase()}-${randomBytes(3)
+      .toString("hex")
+      .toUpperCase()}`;
+
+    const { error: insertError } = await supabase.from("enquiries").insert({
+      reference_id: referenceId,
+      full_name: name,
+      email,
+      whatsapp: whatsapp || null,
+      company: company || null,
+      service,
+      budget,
+      description,
+      locale: lang,
+    });
+
+    if (insertError) {
+      console.error("[Tech Navira enquiry] Failed to store enquiry in Supabase", {
+        code: insertError.code,
+        message: insertError.message,
+        referenceId,
       });
-      if (!delivery.ok) throw new Error(`Webhook responded ${delivery.status}`);
-    } catch {
+
+      if (insertError.code === "P0001") {
+        return NextResponse.json(
+          { ok: false, error: formMessages.rateLimited },
+          { status: 429 }
+        );
+      }
+
       return NextResponse.json(
         { ok: false, error: formMessages.deliveryError },
         { status: 502 }
       );
     }
 
+    // Success is only returned after Supabase confirms the row was inserted.
     return NextResponse.json(
       {
         ok: true,
         referenceId,
-        message: formMessages.successTitle,
+        message: ENQUIRY_SUCCESS_MESSAGE,
       },
       { status: 200 }
     );
   } catch {
-    return NextResponse.json({ ok: false, error: "Unable to process your request right now." }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: "Unable to process your request right now." },
+      { status: 500 }
+    );
   }
 }

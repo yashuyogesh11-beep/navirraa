@@ -291,17 +291,22 @@ export const hi: Dictionary = {
       submit: "Enquiry भेजें",
       submitting: "भेज रहे हैं...",
       successTitle: "Enquiry मिल गई",
-      successBody: "धन्यवाद। हमने आपकी enquiry दर्ज कर ली है। तेज़ जवाब के लिए WhatsApp पर भी message भेज सकते हैं।",
+      successBody:
+        "Thank you for contacting Tech Navira. Your enquiry has been received successfully. Our team will review your requirements and get back to you soon.",
       errorTitle: "Enquiry नहीं भेज पाए",
       errorBody: "कृपया highlighted fields check करें या दोबारा try करें।",
       deliveryError:
         "अभी आपकी enquiry deliver नहीं हो पाई। कृपया थोड़ी देर बाद दोबारा try करें, या हमें email या WhatsApp पर message करें।",
       unavailable:
         "Online enquiry अभी connected नहीं है। कृपया हमें email करें या WhatsApp पर message करें ताकि आपकी requirement छूटे नहीं।",
+      spam: "यह submission accept नहीं हो सकी। कृपया enquiry form से दोबारा try करें।",
+      rateLimited:
+        "इस email address से बहुत ज़्यादा enquiries भेजी गई हैं। कृपया कुछ मिनट रुककर दोबारा try करें।",
       validation: {
         name: "अपना नाम लिखें (2–100 characters)।",
         email: "सही Email address लिखें।",
         whatsapp: "Country code के साथ सही WhatsApp number लिखें।",
+        company: "Company या institution का नाम 150 characters से कम रखें।",
         service: "सही option चुनें।",
         budget: "सही budget option चुनें।",
         description: "अपने project के बारे में कम से कम 10 characters लिखें।",
@@ -346,7 +351,7 @@ export const hi: Dictionary = {
       {
         title: "जानकारी कहाँ जाती है",
         paragraphs: [
-          "Enquiry हमारे website के contact API पर जाती है और उसके बाद हमारी team के enquiry channel तक पहुँचती है। Website Vercel पर host है; security और spam रोकने के लिए server logs (जैसे IP address और request details) कुछ समय के लिए रखे जा सकते हैं।",
+          "Form से भेजी गई enquiries हमारे Supabase database में सुरक्षित रखी जाती हैं और उन्हें सिर्फ authorized Tech Navira administrators ही देख या manage कर सकते हैं। Website Vercel पर host है; security और spam रोकने के लिए server logs (जैसे IP address और request details) कुछ समय के लिए रखे जा सकते हैं।",
         ],
       },
       {

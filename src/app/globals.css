@@ -427,6 +427,40 @@ p {
   font-weight: 700;
 }
 
+/* ---------------------------------------------------------------------------
+   Admin console. Scoped dark surfaces so the public light theme is untouched.
+   --------------------------------------------------------------------------- */
+html:has(body.admin-surface) {
+  background-color: #060805;
+  color-scheme: dark;
+}
+
+.admin-surface {
+  background:
+    radial-gradient(52% 42% at 82% -8%, rgb(201 245 59 / 0.08) 0%, rgb(201 245 59 / 0) 70%),
+    radial-gradient(40% 36% at 0% 100%, rgb(201 245 59 / 0.04) 0%, rgb(201 245 59 / 0) 70%),
+    #060805;
+  color: #f4f6ee;
+}
+
+.admin-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(65% 65% at 50% 25%, rgb(0 0 0 / 0.9), transparent 78%);
+  mask-image: radial-gradient(65% 65% at 50% 25%, rgb(0 0 0 / 0.9), transparent 78%);
+}
+
+.admin-surface :focus-visible {
+  outline-color: #c9f53b;
+}
+
+.admin-surface ::selection {
+  background-color: #c9f53b;
+  color: #0a0d05;
+}
+
 /* Devanagari needs a little more room and a font that has the glyphs. */
 :lang(hi) .font-body,
 :lang(hi) .font-display,

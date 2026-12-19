@@ -56,6 +56,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
     if (name.length < 2 || name.length > 100) next.name = formDict.validation.name;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) next.email = formDict.validation.email;
     if (whatsapp && !/^\+?[0-9][0-9\s-]{6,20}$/.test(whatsapp)) next.whatsapp = formDict.validation.whatsapp;
+    if (form.company.trim().length > 150) next.company = formDict.validation.company;
     if (description.length < 10 || description.length > 4000) next.description = formDict.validation.description;
     return next;
   }
@@ -83,6 +84,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
       let data: {
         ok?: boolean;
         error?: string;
+        message?: string;
         fieldErrors?: Record<string, string>;
         referenceId?: string;
       } = {};
@@ -101,7 +103,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
 
       setStatus("success");
       setReferenceId(data.referenceId || "");
-      setFeedback(formDict.successBody);
+      setFeedback(data.message || formDict.successBody);
       setForm(emptyForm);
       setErrors({});
     } catch {
@@ -184,6 +186,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
             onChange={(e) => set("company", e.target.value)}
             className={input}
           />
+          {errorFor("company")}
         </label>
         <label className={label}>
           {formDict.service}
