@@ -130,10 +130,10 @@ export async function POST(request: NextRequest) {
     const fieldErrors: Record<string, string> = {};
     if (name.length < 2 || name.length > 100) fieldErrors.name = messages.name;
     if (!EMAIL_REGEX.test(email) || email.length > 160) fieldErrors.email = messages.email;
-    if (whatsapp && !PHONE_REGEX.test(whatsapp)) fieldErrors.whatsapp = messages.whatsapp;
-    if (company.length > 150) fieldErrors.company = messages.company;
+    if (!PHONE_REGEX.test(whatsapp)) fieldErrors.whatsapp = messages.whatsapp;
+    if (company.length < 2 || company.length > 150) fieldErrors.company = messages.company;
     if (!ALLOWED_SERVICES.has(service)) fieldErrors.service = messages.service;
-    if (budget && !isValidBudgetAmount(budget)) fieldErrors.budget = messages.budget;
+    if (!isValidBudgetAmount(budget)) fieldErrors.budget = messages.budget;
     if (description.length < 10 || description.length > 4000) fieldErrors.description = messages.description;
     const descriptionToStore = !fieldErrors.budget ? appendBudgetNote(description, budget) : description;
     if (!fieldErrors.description && descriptionToStore.length > 4000) {

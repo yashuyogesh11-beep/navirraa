@@ -56,17 +56,18 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
     const name = form.name.trim();
     const email = form.email.trim();
     const whatsapp = form.whatsapp.trim();
+    const company = form.company.trim();
     const description = form.description.trim();
     const budget = form.budget.trim();
 
     if (name.length < 2 || name.length > 100) next.name = formDict.validation.name;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 160) next.email = formDict.validation.email;
-    if (whatsapp && !/^\+?[0-9][0-9\s-]{6,20}$/.test(whatsapp)) next.whatsapp = formDict.validation.whatsapp;
-    if (form.company.trim().length > 150) next.company = formDict.validation.company;
-    if (budget && !isValidBudgetAmount(budget)) next.budget = formDict.validation.budget;
+    if (!/^\+?[0-9][0-9\s-]{6,20}$/.test(whatsapp)) next.whatsapp = formDict.validation.whatsapp;
+    if (company.length < 2 || company.length > 150) next.company = formDict.validation.company;
+    if (!isValidBudgetAmount(budget)) next.budget = formDict.validation.budget;
     if (description.length < 10 || description.length > 4000) {
       next.description = formDict.validation.description;
-    } else if (budget && isValidBudgetAmount(budget) && appendBudgetNote(description, budget).length > 4000) {
+    } else if (isValidBudgetAmount(budget) && appendBudgetNote(description, budget).length > 4000) {
       next.description = formDict.validation.description;
     }
     return next;
@@ -222,6 +223,7 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
           <input
             name="whatsapp"
             type="tel"
+            required
             placeholder={formDict.whatsappPlaceholder}
             value={form.whatsapp}
             onChange={(e) => set("whatsapp", e.target.value)}
@@ -235,10 +237,12 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
           <input
             name="company"
             type="text"
+            required
             autoComplete="organization"
             placeholder={formDict.companyPlaceholder}
             value={form.company}
             onChange={(e) => set("company", e.target.value)}
+            aria-invalid={Boolean(errors.company)}
             className={input}
           />
           {errorFor("company")}
@@ -260,7 +264,8 @@ export function ContactForm({ locale, dict, quote = false }: ContactFormProps) {
             name="budget"
             type="number"
             inputMode="numeric"
-            min={5000}
+            required
+            min={500}
             step={50}
             placeholder={formDict.budgetPlaceholder}
             value={form.budget}

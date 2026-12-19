@@ -443,7 +443,7 @@ export function EnquiryManager({
                   {selected.company || <span className="text-[#798473]">Not provided</span>}
                 </DetailItem>
                 <DetailItem label="Required service">{serviceLabel(selected.service)}</DetailItem>
-                <DetailItem label="Estimated budget">{budgetDisplay(selected.budget, selected.description)}</DetailItem>
+                <DetailItem label="Monthly budget">{budgetDisplay(selected.budget, selected.description)}</DetailItem>
                 <DetailItem label="Submission date & time">{formatEnquiryDate(selected.created_at)}</DetailItem>
                 <DetailItem label="Current status">
                   <StatusBadge status={selected.status} />

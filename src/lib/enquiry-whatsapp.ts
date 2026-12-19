@@ -43,7 +43,7 @@ export function buildEnquiryWhatsAppMessage(details: EnquiryWhatsAppDetails): st
   lines.push(`*Service:* ${serviceText(details.service)}`);
 
   const budget = details.budget?.trim();
-  if (budget) lines.push(`*Budget:* ${budgetText(budget)}`);
+  if (budget) lines.push(`*Monthly budget:* ${budgetText(budget)}`);
 
   lines.push("", "*Project details:*", details.description.trim(), "", "Please let me know the next steps. Thank you!");
   return lines.join("\n");

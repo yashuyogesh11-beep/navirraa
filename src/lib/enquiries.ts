@@ -98,31 +98,35 @@ export function budgetLabel(value: string): string {
 }
 
 const BUDGET_AMOUNT_REGEX = /^[1-9]\d{0,8}$/;
-const BUDGET_NOTE_PREFIX = "\n\nEstimated budget: ₹";
+const BUDGET_NOTE_PREFIX = "\n\nMonthly budget: ₹";
+const LEGACY_BUDGET_NOTE_PREFIX = "\n\nEstimated budget: ₹";
 
-/** Numeric budget entered by visitors (optional, 1–9 digits, no leading zero). */
+/** Numeric monthly budget entered by visitors (1–9 digits, no leading zero). */
 export function isValidBudgetAmount(value: string): boolean {
   return BUDGET_AMOUNT_REGEX.test(value);
 }
 
 /**
  * The database budget column only accepts the legacy category values, so the
- * exact amount is also preserved as a short note at the end of the description.
+ * exact monthly amount is also preserved as a short note at the end of the description.
  */
 export function appendBudgetNote(description: string, budgetAmount: string): string {
   return budgetAmount ? `${description}${BUDGET_NOTE_PREFIX}${budgetAmount}` : description;
 }
 
 export function splitBudgetNote(description: string): { description: string; budgetAmount: string } {
-  const markerIndex = description.lastIndexOf(BUDGET_NOTE_PREFIX);
-  if (markerIndex === -1) return { description, budgetAmount: "" };
-  const budgetAmount = description.slice(markerIndex + BUDGET_NOTE_PREFIX.length).trim();
-  if (!BUDGET_AMOUNT_REGEX.test(budgetAmount)) return { description, budgetAmount: "" };
-  return { description: description.slice(0, markerIndex).trimEnd(), budgetAmount };
+  for (const prefix of [BUDGET_NOTE_PREFIX, LEGACY_BUDGET_NOTE_PREFIX]) {
+    const markerIndex = description.lastIndexOf(prefix);
+    if (markerIndex === -1) continue;
+    const budgetAmount = description.slice(markerIndex + prefix.length).trim();
+    if (!BUDGET_AMOUNT_REGEX.test(budgetAmount)) continue;
+    return { description: description.slice(0, markerIndex).trimEnd(), budgetAmount };
+  }
+  return { description, budgetAmount: "" };
 }
 
 export function formatBudgetAmount(amount: string): string {
-  return `₹${new Intl.NumberFormat("en-IN").format(Number(amount))}`;
+  return `₹${new Intl.NumberFormat("en-IN").format(Number(amount))}/month`;
 }
 
 export function budgetForStorage(budgetAmount: string): string {
