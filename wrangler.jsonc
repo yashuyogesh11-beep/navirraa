@@ -20,6 +20,13 @@
   "images": {
     "binding": "IMAGES"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tech-navira-enquiries",
+      "database_id": "f513f859-c9bf-4aa7-9880-4841e1a3562d"
+    }
+  ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://technavira.com"
   }

@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";
@@ -165,6 +166,22 @@ export async function POST(request: NextRequest) {
 
     // Users see a short reference code for their WhatsApp enquiry.
     const referenceId = randomBytes(4).toString("hex").toUpperCase();
+
+    try {
+      const { env } = await getCloudflareContext({ async: true });
+      const db = (env as { DB?: { prepare: (sql: string) => { bind: (...args: unknown[]) => { run: () => Promise<unknown> } } } }).DB;
+      if (db) {
+        await db
+          .prepare(
+            "INSERT INTO enquiries (reference_id, full_name, email, whatsapp, company, service, budget, description, locale) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+          )
+          .bind(referenceId, name, email, whatsapp, company, service, Number(budget), description, lang)
+          .run();
+      }
+    } catch (dbError) {
+      // Never block WhatsApp enquiry delivery if D1 is unavailable (e.g., local next dev).
+      console.error("[Tech Navira enquiry] D1 insert error:", dbError);
+    }
 
     pruneRecentSubmissions(now);
     recentSubmissions.set(fingerprint, {
