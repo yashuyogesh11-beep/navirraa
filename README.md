@@ -28,7 +28,7 @@ No paid email service, SMTP, Resend or third-party CRM is used. Every enquiry is
    > Thank you for contacting Tech Navira. Your enquiry has been received successfully. Our team will review your requirements and get back to you soon.
 
    If storage is unconfigured or the insert fails, the form shows an error and keeps the visitor's details.
-4. Authorized administrators sign in at `/admin/login` and manage enquiries at `/admin` and `/admin/enquiries`.
+4. Administrators sign in at `/admin/login` with the administrator password (no email is asked) and manage enquiries at `/admin` and `/admin/enquiries`.
 
 ### Stored fields
 
@@ -126,21 +126,21 @@ The existing project was configured through the Supabase Management API with:
 }
 ```
 
-### 4. Create the two administrator accounts
+### 4. Create the administrator account
 
-Only two people should have access: the Website Owner and the Co-founder. Do **not** enable public signup.
+The admin console uses a **password-only** sign-in form. Behind the scenes it authenticates to a single Supabase Auth user whose identifier is kept in the server-only `ADMIN_LOGIN_EMAIL` variable; visitors never type or see an email. Do **not** enable public signup.
 
 1. Go to **Authentication → Users → Add user → Create new user**.
-2. Enter the admin's real email address and a strong password (never commit or hardcode it).
+2. Enter a private identifier email (for example `admin@your-project.invalid`) and the administrator password. The password lives only in Supabase Auth — never commit it or hardcode it in the app.
 3. Tick **Auto Confirm User** so the account can sign in immediately.
-4. Repeat for the second admin.
+4. Set `ADMIN_LOGIN_EMAIL` to the same identifier in `.env.local` and in Vercel (Production, Preview and Development).
 
-### 5. Authorize the admins in the database allowlist
+### 5. Authorize the admin in the database allowlist
 
 1. Open `supabase/admin_setup.sql`.
-2. Replace the two placeholder emails with the real admin emails.
+2. Replace the placeholder identifier with the same admin email used in step 4.
 3. Paste the script into **SQL Editor** and click **Run**.
-4. Verify it returns exactly the two authorized admins:
+4. Verify it returns the single authorized admin:
 
 ```sql
 select a.user_id, a.email, a.created_at
@@ -148,17 +148,7 @@ from public.admin_users a
 order by a.created_at;
 ```
 
-Alternative one-off SQL if the auth users already exist:
-
-```sql
-insert into public.admin_users (user_id, email)
-select id, lower(email)
-from auth.users
-where lower(email) in (lower('owner@example.com'), lower('cofounder@example.com'))
-on conflict (user_id) do update set email = excluded.email;
-```
-
-Both admins can now sign in independently at `/admin/login` and see the same enquiries. To revoke access, delete the row from `public.admin_users` (and optionally delete the auth user).
+The administrator can now sign in at `/admin/login` using only the password and see every submitted enquiry. Failed login attempts are rate-limited (8 failed attempts per 10 minutes per IP). To change the password, update the user in Supabase Auth; to revoke access, delete the row from `public.admin_users` (and optionally delete the auth user).
 
 ### 6. Verify RLS (optional)
 
@@ -183,8 +173,9 @@ Copy-Item .env.example .env.local
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin for metadata, sitemap and robots | `https://navirraa.vercel.app` |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | `https://<project-ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/publishable key (RLS-protected) | `<anon-or-publishable-key>` |
+| `ADMIN_LOGIN_EMAIL` | Server-only Supabase Auth identifier for the password-only admin login | `admin@your-project.invalid` |
 
-Never commit `.env.local` or any real key. `.gitignore` ignores `.env*` except `.env.example`. The `service_role` key is not required by this app.
+Never commit `.env.local` or any real key. `.gitignore` ignores `.env*` except `.env.example`. The `service_role` key is not required by this app. The administrator password is stored only in Supabase Auth, not in environment variables or source code.
 
 ## Vercel Deployment
 
@@ -194,9 +185,10 @@ Never commit `.env.local` or any real key. `.gitignore` ignores `.env*` except `
    vercel env add NEXT_PUBLIC_SUPABASE_URL production
    vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY production
    vercel env add NEXT_PUBLIC_SITE_URL production
+   vercel env add ADMIN_LOGIN_EMAIL production
    ```
 
-   Use the Project URL, anon/publishable key, and `https://navirraa.vercel.app` respectively. Repeat for `preview` and `development` if needed. Do not add `service_role`.
+   Use the Project URL, anon/publishable key, `https://navirraa.vercel.app`, and the same internal admin identifier used in Supabase Auth respectively. Repeat for `preview` and `development` if needed. Do not add `service_role`.
 
 2. Push to GitHub (`main`) for the Git integration, or deploy directly:
 
@@ -208,8 +200,8 @@ Never commit `.env.local` or any real key. `.gitignore` ignores `.env*` except `
 4. Verify:
    - Submit the form at `https://navirraa.vercel.app/en/contact` and confirm the exact success message appears.
    - Confirm the row exists in Supabase (`select * from public.enquiries order by created_at desc;`).
-   - Sign in at `https://navirraa.vercel.app/admin/login` with an authorized admin account.
-   - Confirm a second authorized admin can sign in and see the same enquiries.
+   - Sign in at `https://navirraa.vercel.app/admin/login` with the administrator password (no email field).
+   - Confirm the submitted test enquiry appears under `/admin` and `/admin/enquiries`.
    - Confirm signed-out visits to `/admin` and `/admin/enquiries` redirect to `/admin/login`.
 
 ## Run Locally
@@ -246,7 +238,7 @@ This site does not claim clients, testimonials, awards, certifications, years of
 ## Documentation
 
 - `supabase/migrations/20261219000000_enquiry_management.sql` — database schema, functions, triggers, grants and RLS policies
-- `supabase/admin_setup.sql` — template to authorize the two admin emails
+- `supabase/admin_setup.sql` — template to authorize the password-only admin account in the database allowlist
 - `website-audit.md` — Phase 1 codebase audit
 - `redesign-plan.md` — phased improvement plan
 - `IMPLEMENTATION_LOG.md` — what was implemented, QA results and owner action items

@@ -24,13 +24,7 @@ function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-export function AdminShell({
-  userEmail,
-  children,
-}: {
-  userEmail: string;
-  children: React.ReactNode;
-}) {
+export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -97,9 +91,7 @@ export function AdminShell({
           </div>
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6f7967]">Signed in as</p>
-            <p className="truncate text-xs text-[#d9dfd3]" title={userEmail}>
-              {userEmail}
-            </p>
+            <p className="truncate text-xs text-[#d9dfd3]">Administrator</p>
           </div>
         </div>
         <form action={signOutAction} className="mt-3">

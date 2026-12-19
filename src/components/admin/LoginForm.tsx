@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertCircle, Loader2, LockKeyhole, LogIn, Mail } from "lucide-react";
+import { AlertCircle, Loader2, LockKeyhole, LogIn } from "lucide-react";
 import { signInAction } from "@/app/admin/login/actions";
 
 const fieldClass =
-  "w-full rounded-xl border border-white/10 bg-[#080b06] px-4 py-3 text-sm text-[#f4f6ee] placeholder:text-[#68725f] transition-colors focus:border-[#c9f53b]/70 focus:outline-none focus:ring-2 focus:ring-[#c9f53b]/20 disabled:opacity-70";
+  "w-full rounded-xl border border-white/10 bg-[#080b06] px-4 py-3 pl-10 text-sm text-[#f4f6ee] placeholder:text-[#68725f] transition-colors focus:border-[#c9f53b]/70 focus:outline-none focus:ring-2 focus:ring-[#c9f53b]/20 disabled:opacity-70";
 
 export function LoginForm() {
   const [error, setError] = useState("");
@@ -26,47 +26,35 @@ export function LoginForm() {
   return (
     <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-2">
-        <label htmlFor="admin-email" className="text-xs font-medium uppercase tracking-[0.12em] text-[#9aa392]">
-          Email address
-        </label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77826c]" aria-hidden="true" />
-          <input
-            id="admin-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="admin@your-domain.com"
-            disabled={pending}
-            className={`${fieldClass} pl-10`}
-            aria-invalid={Boolean(error)}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
         <label htmlFor="admin-password" className="text-xs font-medium uppercase tracking-[0.12em] text-[#9aa392]">
-          Password
+          Administrator password
         </label>
         <div className="relative">
-          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77826c]" aria-hidden="true" />
+          <LockKeyhole
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77826c]"
+            aria-hidden="true"
+          />
           <input
             id="admin-password"
             name="password"
             type="password"
             required
+            autoFocus
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder="Enter admin password"
             disabled={pending}
-            className={`${fieldClass} pl-10`}
+            className={fieldClass}
             aria-invalid={Boolean(error)}
           />
         </div>
       </div>
 
       {error && (
-        <div role="alert" aria-live="polite" className="flex items-start gap-3 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] px-4 py-3">
+        <div
+          role="alert"
+          aria-live="polite"
+          className="flex items-start gap-3 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] px-4 py-3"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
           <p className="text-sm text-rose-100">{error}</p>
         </div>

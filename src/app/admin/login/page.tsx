@@ -15,7 +15,8 @@ export default async function AdminLoginPage() {
     redirect("/admin");
   }
 
-  const configured = getSupabasePublicConfig() !== null;
+  const configured =
+    getSupabasePublicConfig() !== null && Boolean(process.env.ADMIN_LOGIN_EMAIL?.trim());
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
@@ -43,7 +44,7 @@ export default async function AdminLoginPage() {
           </div>
           <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight text-[#f4f6ee]">Welcome back</h1>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#9aa392]">
-            Sign in with an authorized administrator account to manage project enquiries.
+            Enter the administrator password to review and manage project enquiries.
           </p>
         </div>
 
@@ -54,11 +55,13 @@ export default async function AdminLoginPage() {
             <div className="flex items-start gap-3 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] p-4">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
               <div className="text-sm leading-relaxed text-amber-100">
-                <p className="font-semibold">Supabase is not configured</p>
+                <p className="font-semibold">Admin sign-in is not configured</p>
                 <p className="mt-1 text-amber-100/80">
-                  Add <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-                  <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to
-                  the environment and restart the server.
+                  Add{" "}
+                  <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
+                  <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> and{" "}
+                  <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">ADMIN_LOGIN_EMAIL</code> to the
+                  environment and restart the server.
                 </p>
               </div>
             </div>
